@@ -22,14 +22,16 @@ from antarctica import apart, checks, interest, lines, runs, vertical
 from antarctica.build import read_layout
 from antarctica.circle import arrange, slots
 from antarctica.crop import INSET, brightness, crop_frame, find_frame, load_grey, surface
-from antarctica.pool import read_pool
+from antarctica.gather import spill
+from antarctica.pool import is_plain, read_pool
 from antarctica.project import Project, read_frames
 from antarctica.replace import cost, score
-from antarctica.select import BINS, pick_even
+from antarctica.select import BINS, pick_even, tone
 
 HERE = Path(__file__).resolve().parent
 ROOT = Project(HERE.parents[1])
-BIG = Project(ROOT.root / "prints" / "600dpi")  # has many more measured photos
+BIG = Project(ROOT.root / "prints" / "600dpi")  # the large print, and the photos measured for it
+BEFORE = Project(ROOT.root / "prints" / "600dpi-old")  # the same print with plain photos; only `features` needs it
 VERTICAL = Project(ROOT.root / "prints" / "vertical-test")
 ORANGE = (255, 90, 31)
 
@@ -311,7 +313,7 @@ def score_gif():
 
 
 def pick():
-    """pick_even, run on the photos measured for the large print, starting from none."""
+    """The choosing in `make`, run on the photos measured for the large print, from none."""
     pool = {i: m for i, m in read_pool(BIG.pool).items() if m.look}
 
     def file(i):
@@ -319,7 +321,7 @@ def pick():
             if p.exists():
                 return p
 
-    good = [m for i, m in pool.items() if not m.problem and file(i)]
+    good = [m for i, m in pool.items() if not m.problem and not is_plain(m) and file(i)]
     levels = np.array([m.brightness for m in good])
     seen = np.array([m.look for m in good])
     rated = []
@@ -327,9 +329,19 @@ def pick():
         near = np.argpartition(np.abs(levels - m.brightness), interest.NEIGHBORS)[: interest.NEIGHBORS]
         others, mine = seen[near], np.array(m.look)
         rated.append(float(((others < mine).mean(0) + (others == mine).mean(0) / 2) @ interest.WEIGHTS))
-    tall, c = 10, 52
-    chosen = pick_even([(m.brightness, r, m.frame) for m, r in zip(good, rated)], [], BINS * tall)
-    tone = lambda b: min(BINS - 1, int(b * BINS / 256))
+    share, c = 10, 52
+    offers = [(m.brightness, r, m.frame) for m, r in zip(good, rated)]
+    even = {t: share for t in range(BINS)}
+    chosen = pick_even(offers, [], BINS * share, goals=even)
+    have = Counter(tone(b) for b, _, _ in chosen)
+    left = [o for o in offers if o not in chosen]
+    rolls = [f.roll for _, _, f in chosen]
+    spare = Counter(tone(b) for b, _, _ in pick_even(left, [], len(left), rolls))
+    aim = spill(even, have, spare)  # gaps go to the nearest tones with photos to spare
+    chosen += pick_even(left, [b for b, _, _ in chosen], BINS * share - len(chosen), rolls, aim)
+    print("pick:", have, "then", aim)
+    assert len(chosen) == BINS * share
+    tall = max(aim.values())
     out = Image.new("RGB", (BINS * c, tall * c), (12, 12, 12))
     frames, fill, last = [(out.copy(), 500)], Counter(), []
     for n, (level, _, frame) in enumerate(chosen, 1):
@@ -347,10 +359,50 @@ def pick():
             last = []
     frames.append((out, 3000))
     save("pick", frames)
-    why = Counter(m.problem or "usable" for m in read_pool(BIG.pool).values())
-    usable = Counter(tone(m.brightness) for m in read_pool(BIG.pool).values() if not m.problem)
+    kind = lambda m: m.problem or ("plain" if is_plain(m) else "usable")
+    found = Counter((kind(m), tone(m.brightness)) for m in read_pool(BIG.pool).values())
     embed("pool", "const POOL = " + json.dumps(
-        {"why": why, "tones": [usable[t] for t in range(BINS)]}) + ";\n")
+        {"why": Counter(kind(m) for m in read_pool(BIG.pool).values()),
+         "tones": [found["usable", t] for t in range(BINS)],
+         "plain": [found["plain", t] for t in range(BINS)]}) + ";\n")
+
+
+def features():
+    """The large print before and after plain photos were ruled out."""
+    s, c, ims = 640, 16, []
+    disc = Image.new("L", (s * 2, s * 2))
+    ImageDraw.Draw(disc).ellipse((0, 0, s * 2 - 1, s * 2 - 1), fill=255)
+    disc = disc.resize((s, s), Image.BOX)
+    for project in (BEFORE, BIG):
+        layout, pool = read_layout(project), read_pool(project.pool)
+        side, boxes = slots(len(layout["frames"]), c, layout["edge"])
+        assert side == s
+        sheet, plain = Image.new("RGB", (s, s)), []
+        for i, (x, y, w, h) in zip(layout["frames"], boxes):
+            with Image.open(project.cropped / f"{i}.png") as im:
+                sheet.paste(im.convert("RGB").resize((w, h), Image.LANCZOS), (x, y))
+            if is_plain(pool[i]):
+                plain.append((x, y, x + w - 1, y + h - 1))
+        lit = sheet.copy()
+        for box in plain:
+            ImageDraw.Draw(lit).rectangle(box, fill=ORANGE)
+        ims.append((sheet, lit, len(plain)))
+
+    def page(im, text):
+        out = Image.new("RGB", (s, s + 48), (12, 12, 12))
+        out.paste(im, (0, 0), disc)
+        ImageDraw.Draw(out).text((s / 2, s + 26), text, font=font(21), fill=(235,) * 3, anchor="mm")
+        return out
+
+    (old, lit, many), (new, _, now) = ims
+    print("plain photos:", many, "then", now)
+    assert not now
+    frames = [(page(old, "Before"), 1600)]
+    frames += [(page(Image.blend(old, lit, t), f"{many} plain photos"), 80) for t in tween(5)]
+    frames[-1] = (frames[-1][0], 1800)
+    frames += [(page(Image.blend(lit, new, t), "After"), 80) for t in tween(7)]
+    frames[-1] = (frames[-1][0], 3200)
+    save("features", frames)
 
 
 def spread_steps(boxes, tile, alike, seed, marks):
@@ -433,7 +485,7 @@ def swap():
     frames_ = read_frames(ROOT.manifest)
     skip = {f.entity_id for f in frames_ + read_frames(ROOT.rejects)}
     rolls = Counter(f.roll for f in frames_)
-    pool = [m for i, m in read_pool(BIG.pool).items() if i not in skip and not m.problem and m.look
+    pool = [m for i, m in read_pool(BIG.pool).items() if i not in skip and not m.problem and not is_plain(m) and m.look
             and (BIG.candidates / f"{i}.png").exists()]
     worth = {}
 
@@ -743,6 +795,8 @@ def vertical_gif():
 def chance():
     """How long the lines are, measured in the finished picture, and what luck would give."""
     side, boxes, found = vertical_setup()
+    layout = read_layout(VERTICAL)
+    near = apart.nearby(slots(len(layout["frames"]), runs.TILE, layout["edge"])[1], runs.TILE)
     with Image.open(VERTICAL.out / "vertical.png") as art:
         art = art.convert("L")
     lengths = []
@@ -757,22 +811,22 @@ def chance():
     rows = [[level[i] for i, b in zip(base, boxes) if b.row == r] for r in range(boxes[-1].row + 1)]
     levels = [min(b) - vertical.LEVEL for b in rows], [max(b) + vertical.LEVEL for b in rows]
     names, v = vertical.find_views([*files.values(), *sorted(VERTICAL.candidates.glob("*.jpg"))])
-    luck = vertical.by_chance(vertical.Search(v, boxes, levels, side / 2))
+    luck = vertical.by_chance(vertical.Search(v, boxes, levels, side / 2, near))
     data = {"lengths": lengths, "luck": Counter(luck), "photos": len(names), "views": len(v["photo"])}
     print(data)
     embed("lines", f"const LINES = {json.dumps(data)};\n")
 
 
 def tiles():
-    """The first print as data and one sheet of small photos, for the opening animation."""
-    layout = read_layout(ROOT)
-    ids, c, across = layout["frames"], 88, 21
+    """The large print as data and one sheet of small photos, for the opening animation."""
+    layout = read_layout(BIG)
+    ids, c, across = layout["frames"], 44, 36
     side, boxes = slots(len(ids), 1000, layout["edge"])
     order = sorted(ids)
     atlas = Image.new("L", (across * c, -(-len(ids) // across) * c))
     level = {}
     for k, i in enumerate(order):
-        with Image.open(ROOT.cropped / f"{i}.png") as im:
+        with Image.open(BIG.cropped / f"{i}.png") as im:
             level[i] = brightness(im)
             atlas.paste(im.resize((c, c), Image.LANCZOS), (k % across * c, k // across * c))
     atlas.save(HERE / "atlas.jpg", quality=80)
@@ -784,7 +838,7 @@ def tiles():
     print("tiles:", len(rows))
 
 
-JOBS = {"pick": pick, "apart": apart_gif, "swap": swap, "score": score_gif, "crop": crop,
+JOBS = {"pick": pick, "features": features, "apart": apart_gif, "swap": swap, "score": score_gif, "crop": crop,
         "slate": slate, "border": border, "vignette": vignette, "tiles": tiles,
         "trace": trace_gif, "join": join_gif, "vertical": vertical_gif, "chance": chance}
 
