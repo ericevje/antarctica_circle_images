@@ -1,0 +1,17 @@
+# Images: rebuilt from frames.csv with `antarctica fetch` and `antarctica build`
+data/
+out/
+web/disc*.jpg
+
+# USGS username and token
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+.DS_Store
+.vscode/
+.idea/

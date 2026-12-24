@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Antarctic frame picker</title>
+<meta name="claude:search" content="A photo picker for a circular mosaic of black-and-white Antarctic aerial photos. Click photos in the circle to mark them for replacement, zoom in, see each one enlarged with its ID, date and brightness, and copy the list. White canvas beside a black panel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--paper:#fff;--ink:#0a0a0a;--line:#3a3a3a;--dim:#b4b4b4;--hot:#ff5a1f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:#fff;font:400 16px/1.4 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif}
+button{font:inherit;font-weight:500;color:#fff;background:none;border:1px solid var(--line);border-radius:3px;min-height:44px;padding:0 12px;cursor:pointer}
+button:hover:not(:disabled){border-color:#fff}
+button:disabled{opacity:.4;cursor:default}
+.go{background:var(--hot);border-color:var(--hot);color:#0a0a0a;font-weight:600}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,34vw,400px);height:100%}
+.stage{background:var(--paper);position:relative;height:100%}
+#view{position:absolute;inset:0;overflow:auto}
+#sheet{position:relative;margin:auto;padding:20px}
+#sheet img,#sheet svg{position:absolute;left:20px;top:20px;width:calc(100% - 40px);height:calc(100% - 40px);display:block}
+rect{fill:transparent;cursor:pointer}
+rect:hover,rect.at{stroke:var(--hot);stroke-width:var(--w)}
+rect.on{fill:#ff5a1f66;stroke:var(--hot);stroke-width:var(--w2)}
+.zoom{position:absolute;right:20px;bottom:16px;display:flex;gap:6px}
+.zoom button{background:#fff;color:#0a0a0a;border-color:#999;width:44px;padding:0;font-size:22px}
+.zoom button:hover:not(:disabled){border-color:#0a0a0a}
+aside{overflow-y:auto;padding:20px}
+h1{font-size:26px;font-weight:600;line-height:1.05;margin:0 0 6px}
+aside p{margin:0 0 12px;color:var(--dim)}
+#loupe{width:100%;aspect-ratio:1;display:block;background:#1b1b1b}
+#about{margin:6px 0 16px;color:#fff;min-height:2.8em;overflow-wrap:anywhere}
+#about span{color:var(--dim)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.acts button{flex:1 1 auto}
+article{border-top:1px solid var(--line);padding:12px 0}
+article header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+article header button{border:0;padding:0 4px;color:var(--dim);text-decoration:underline}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px}
+.opts button{padding:3px;min-height:0;font-size:14px;line-height:1.3}
+.opts button[aria-pressed=true]{border-color:var(--hot);box-shadow:0 0 0 1px var(--hot)}
+.opts img,.opts canvas{width:100%;aspect-ratio:1;display:block;margin-bottom:3px}
+#msg{color:#fff;min-height:1.4em}
+@media(max-width:620px){
+ html,body{height:auto}
+ main{grid-template-columns:minmax(0,1fr);height:auto}
+ .stage{height:min(100vw,56vh);position:sticky;top:0;z-index:1}
+ aside{overflow:visible}
+ #loupe{width:50%}
+}
+</style>
+<main>
+  <section class="stage">
+    <div id="view" tabindex="0" role="application" aria-label="The circle of photos. Arrow keys move between photos, Enter marks one.">
+      <div id="sheet"><img id="art" alt=""><svg id="hit" aria-hidden="true"></svg></div>
+    </div>
+    <div class="zoom"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></div>
+  </section>
+  <aside>
+    <h1>Swap photos</h1>
+    <p>Click the photos you want replaced.</p>
+    <canvas id="loupe" width="600" height="600"></canvas>
+    <div id="about"></div>
+    <div id="msg" role="status"></div>
+    <div class="acts">
+      <button class="go" id="find" hidden>Find replacements</button>
+      <button class="go" id="swap" hidden>Swap</button>
+      <button id="stop" hidden>Stop searching</button>
+      <button id="copy">Copy list</button>
+      <button id="clear">Clear</button>
+      <button id="undo" hidden>Undo last swap</button>
+    </div>
+    <div id="list"></div>
+  </aside>
+</main>
+<script>
+{
+// Served by `antarctica pick`, this page can search and swap. As a plain page
+// next to state.json and circle.jpg, it can only mark photos and copy the list.
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+let T = null, marked = new Map(), found = {}, picks = {}, at = -1, zoom = 1, busy = false;
+const art = $('art');
+
+const say = t => { $('msg').textContent = t; };
+const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const slot = id => T.slots.find(s => s.id === id);
+
+function crop(canvas, s) {              // copy one photo out of the big picture
+  const k = art.naturalWidth / T.size, c = canvas.getContext('2d'), [x, y, w, h] = s.box;
+  c.fillStyle = '#1b1b1b';
+  c.fillRect(0, 0, canvas.width, canvas.height);
+  if (k) c.drawImage(art, x * k, y * k, w * k, h * k, 0, 0, canvas.width, canvas.height);
+}
+function look(i) {
+  at = i;
+  document.querySelectorAll('rect.at').forEach(r => r.classList.remove('at'));
+  const s = T.slots[i];
+  if (!s) return;
+  $('hit').querySelectorAll('rect')[i]?.classList.add('at');
+  crop($('loupe'), s);
+  $('about').replaceChildren(s.id, make('br'), make('span', {textContent:
+    [`Brightness ${s.brightness}`, s.acquired, s.coordinates].filter(Boolean).join(', ')}));
+}
+function toggle(i) {
+  if (busy) return;
+  const id = T.slots[i].id;
+  if (marked.has(id)) { marked.delete(id); delete found[id]; delete picks[id]; } else marked.set(id, true);
+  look(i);
+  show();
+}
+
+function board() {                      // the clickable grid over the picture
+  const svg = $('hit');
+  svg.setAttribute('viewBox', `0 0 ${T.size} ${T.size}`);
+  svg.replaceChildren();
+  const g = document.createElementNS(NS, 'g');
+  if (T.round) {
+    const clip = document.createElementNS(NS, 'clipPath'), c = document.createElementNS(NS, 'circle');
+    clip.id = 'disc';
+    for (const k of ['cx', 'cy', 'r']) c.setAttribute(k, T.size / 2);
+    clip.append(c);
+    svg.append(clip);
+    g.setAttribute('clip-path', 'url(#disc)');
+  }
+  T.slots.forEach((s, i) => {
+    const r = document.createElementNS(NS, 'rect');
+    ['x', 'y', 'width', 'height'].forEach((k, n) => r.setAttribute(k, s.box[n]));
+    r.onpointerenter = () => { if (!busy) look(i); };
+    r.onclick = () => toggle(i);
+    g.append(r);
+  });
+  svg.append(g);
+}
+function size() {
+  const v = $('view').getBoundingClientRect(), side = Math.max(200, Math.min(v.width, v.height)) * zoom;
+  $('sheet').style.width = $('sheet').style.height = side + 'px';
+  $('sheet').style.marginTop = Math.max(0, (v.height - side) / 2) + 'px';
+  if (T) {
+    const px = T.size / (side - 40);
+    $('hit').style.setProperty('--w', 3 * px);
+    $('hit').style.setProperty('--w2', 6 * px);
+  }
+  $('out').disabled = zoom <= 1;
+  $('in').disabled = zoom >= 6;
+}
+function setZoom(z) {                   // keep the middle of the view in place
+  const v = $('view'), fx = (v.scrollLeft + v.clientWidth / 2) / v.scrollWidth, fy = (v.scrollTop + v.clientHeight / 2) / v.scrollHeight;
+  zoom = Math.min(6, Math.max(1, z));
+  size();
+  v.scrollLeft = fx * v.scrollWidth - v.clientWidth / 2;
+  v.scrollTop = fy * v.scrollHeight - v.clientHeight / 2;
+}
+
+function show() {
+  $('hit').querySelectorAll('rect').forEach((r, i) => r.classList.toggle('on', marked.has(T.slots[i].id)));
+  const n = marked.size, live = T.live, open = [...marked.keys()].filter(id => !(id in found)).length;
+  const chosen = Object.keys(picks).filter(id => picks[id]).length;
+  $('find').hidden = !live || busy;
+  $('find').disabled = !n;
+  $('find').textContent = !n || open === n ? 'Find replacements' : open ? `Find for ${open} more` : 'Search again';
+  $('swap').hidden = !live || busy || !chosen;
+  $('swap').textContent = `Swap ${chosen} photo${chosen === 1 ? '' : 's'}`;
+  $('undo').hidden = !live || busy || !T.can_undo;
+  $('copy').disabled = $('clear').disabled = !n || busy;
+  $('copy').className = live ? '' : 'go';
+  $('list').replaceChildren(...[...marked.keys()].map(id => {
+    const s = slot(id), mini = make('canvas', {width: 160, height: 160});
+    crop(mini, s);
+    const row = make('div', {className: 'opts'});
+    const option = (pic, text, value) => {
+      const b = make('button', {onclick: () => { if (!busy) { picks[id] = value; show(); } }}, pic, text);
+      b.setAttribute('aria-pressed', (picks[id] ?? null) === value);
+      return b;
+    };
+    row.append(option(mini, found[id] ? `Keep, ${s.brightness}` : `Now, ${s.brightness}`, null));
+    for (const f of found[id] || []) {
+      row.append(option(make('img', {src: `photo/${f.entity_id}.png`, alt: `Option ${f.entity_id}`, title: `${f.entity_id} ${f.acquired}`}),
+        String(f.brightness), f.entity_id));
+    }
+    const kids = [make('header', {}, make('b', {textContent: id}),
+      make('button', {textContent: 'Remove', disabled: busy, onclick: () => toggle(T.slots.indexOf(s))})), row];
+    if (found[id] && !found[id].length) kids.push(make('p', {textContent: 'No close match yet.'}));
+    return make('article', {}, ...kids);
+  }));
+  try { localStorage.setItem('picked', JSON.stringify([...marked.keys()])); } catch {}
+}
+
+async function load() {
+  const r = await fetch('state.json');
+  if (!r.ok) throw new Error('no state');
+  T = await r.json();
+  marked = new Map([...marked].filter(([id]) => slot(id)));
+  art.src = 'circle.jpg?v=' + (T.version ?? 0);
+  await art.decode().catch(() => say('The picture did not load. Reload the page to try again.'));
+  board();
+  size();
+  look(at >= 0 ? at : Math.floor(T.slots.length / 2));
+  show();
+}
+async function send(path, body = {}) {
+  const r = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error);
+}
+async function work(text, job) {
+  busy = true;
+  say(text);
+  show();
+  let end = '';
+  try { end = await job() || ''; } catch (e) { end = e.message === 'Failed to fetch' ? 'The picker is not running. Start it again with: antarctica pick' : e.message; }
+  busy = false;
+  $('stop').hidden = true;
+  say(end);
+  show();
+}
+
+$('find').onclick = () => work('Starting…', async () => {
+  const open = [...marked.keys()].filter(id => !(id in found)), ids = open.length ? open : [...marked.keys()];
+  await send('search', {ids});
+  $('stop').hidden = false;
+  $('stop').disabled = false;
+  for (;;) {
+    await new Promise(r => setTimeout(r, 500));
+    const s = await (await fetch('search.json')).json();
+    if (s.message) say(s.message);
+    if (s.running) continue;
+    for (const id in s.results) {
+      found[id] = s.results[id];
+      picks[id] = found[id][0]?.entity_id ?? null;
+    }
+    return s.message || 'Choose a photo for each, then swap.';
+  }
+});
+$('stop').onclick = async () => { $('stop').disabled = true; say('Stopping after this photo…'); await send('stop').catch(() => {}); };
+$('swap').onclick = () => work('Swapping and rebuilding the print file…', async () => {
+  const pairs = Object.fromEntries(Object.entries(picks).filter(([, v]) => v));
+  if (new Set(Object.values(pairs)).size < Object.keys(pairs).length) throw new Error('The same photo is chosen twice. Pick a different one.');
+  await send('swap', {pairs});
+  for (const id in pairs) { marked.delete(id); delete found[id]; delete picks[id]; }
+  await load();
+  return 'Swapped. The print file is up to date.';
+});
+$('undo').onclick = () => work('Undoing and rebuilding…', async () => { await send('undo'); await load(); return 'Undone.'; });
+$('clear').onclick = () => { marked.clear(); found = {}; picks = {}; say(''); show(); };
+$('copy').onclick = async () => {
+  const t = [...marked.keys()].join(' ');
+  try { await navigator.clipboard.writeText(t); say(T.live ? 'Copied.' : 'Copied. Paste the list into the chat.'); } catch { say(t); }
+};
+$('in').onclick = () => setZoom(zoom * 1.5);
+$('out').onclick = () => setZoom(zoom / 1.5);
+$('view').onkeydown = e => {
+  const step = {ArrowLeft: -1, ArrowRight: 1}[e.key], row = {ArrowUp: -1, ArrowDown: 1}[e.key];
+  if (!T || busy || !(step || row || e.key === 'Enter')) return;
+  e.preventDefault();
+  if (e.key === 'Enter') return toggle(at);
+  if (step) return look(Math.min(T.slots.length - 1, Math.max(0, at + step)));
+  const [x, y, w, h] = T.slots[at].box, cx = x + w / 2, ty = y + row * h;
+  let best = -1;
+  T.slots.forEach((s, i) => {
+    if (s.box[1] === ty && (best < 0 || Math.abs(s.box[0] + s.box[2] / 2 - cx) < Math.abs(T.slots[best].box[0] + T.slots[best].box[2] / 2 - cx))) best = i;
+  });
+  if (best >= 0) look(best);
+};
+const ro = new ResizeObserver(size);
+ro.observe($('view'));
+try { for (const id of JSON.parse(localStorage.getItem('picked')) || []) marked.set(id, true); } catch {}
+load().catch(() => say('The circle did not load. Reload the page to try again.'));
+}
+</script>
+</body>
+</html>

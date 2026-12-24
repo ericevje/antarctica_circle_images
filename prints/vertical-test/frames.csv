@@ -1,0 +1,316 @@
+entity_id,acquired,coordinates,preview_url
+ARCA003700V0134,1947-01-05,"-69.424063, 157.580799",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8GBL/8GBL03021/8GBL03021_140.jpg
+ARCA003700V0139,1947-01-05,"-69.460556, 157.671119",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8GBL/8GBL03021/8GBL03021_145.jpg
+ARCA003700V0141,1947-01-05,"-69.473329, 157.708524",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8GBL/8GBL03021/8GBL03021_147.jpg
+ARCA003700V0144,1947-01-05,"-69.495224, 157.762351",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8GBL/8GBL03021/8GBL03021_150.jpg
+ARCA003700V0149,1947-01-05,"-69.532629, 157.852674",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8GBL/8GBL03021/8GBL03021_155.jpg
+ARCA003700V0152,1947-01-05,"-69.552701, 157.90741",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8GBL/8GBL03021/8GBL03021_158.jpg
+ARCA013532V0216,1947-02-02,"-65.982214, 112.522809",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MBL/8MBL04051/8MBL04051_226.jpg
+ARCA018400V0145,1947-02-13,"-66.482319, 93.147058",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8GYL/8GYL03051/8GYL03051_150.jpg
+ARCA018400V0147,1947-02-13,"-66.455981, 93.152142",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8GYL/8GYL03051/8GYL03051_152.jpg
+ARCA018400V0148,1947-02-13,"-66.442582, 93.154914",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8GYL/8GYL03051/8GYL03051_153.jpg
+ARCA018400V0149,1947-02-13,"-66.42872, 93.158148",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8GYL/8GYL03051/8GYL03051_154.jpg
+ARCA018400V0150,1947-02-13,"-66.416245, 93.161383",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8GYL/8GYL03051/8GYL03051_155.jpg
+ARCA020632V0022,1947-02-22,"-72.527023, 25.529591",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MRD/8MRD04042/8MRD04042_022.jpg
+ARCA020632V0029,1947-02-22,"-72.482031, 25.948919",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MRD/8MRD04042/8MRD04042_029.jpg
+ARCA022032V0054,1947-02-22,"-69.005167, 35.215312",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT04012/8MWT04012_056.jpg
+ARCA022032V0094,1947-02-22,"-69.434016, 36.609997",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT04012/8MWT04012_096.jpg
+ARCA022032V0110,1947-02-22,"-69.601304, 37.184877",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT04012/8MWT04012_112.jpg
+ARCA022032V0118,1947-02-22,"-69.683561, 37.476939",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT04012/8MWT04012_120.jpg
+ARCA027932V0012,1947-02-21,"-77.694571, 161.351092",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT01011/8MWT01011_012.jpg
+ARCA027932V0026,1947-02-21,"-77.543941, 160.970507",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT01011/8MWT01011_026.jpg
+ARCA030500V0045,1948-01-15,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/3BWT/3BWT13041/3BWT13041_047.jpg
+ARCA034832V0154,1957-12-19,"-78.080353, 164.723497",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL04022/8OYL04022_157.jpg
+ARCA034832V0158,1957-12-19,"-78.18262, 164.855209",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL04022/8OYL04022_161.jpg
+ARCA034832V0164,1957-12-19,"-78.314328, 165.025657",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL04022/8OYL04022_167.jpg
+ARCA034832V0168,1957-12-19,"-78.384059, 165.117072",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL04022/8OYL04022_171.jpg
+ARCA036132V0135,1957-12-19,"-74.589911, 164.671964",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OBL/8OBL03031/8OBL03031_138.jpg
+ARCA036132V0197,1957-12-19,"-73.482457, 166.850979",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OBL/8OBL03031/8OBL03031_200.jpg
+ARCA036132V0205,1957-12-19,"-73.357881, 167.045233",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OBL/8OBL03031/8OBL03031_208.jpg
+ARCA036732V0102,1958-01-18,"-71.823017, 171.283104",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OBL/8OBL04022/8OBL04022_107.jpg
+ARCA036732V0104,1958-01-18,"-71.858781, 171.343903",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OBL/8OBL04022/8OBL04022_109.jpg
+ARCA039532V0259,1956-01-03,"-84.743334, 168.34302",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8ORD/8ORD04042/8ORD04042_116.jpg
+ARCA048032V0347,1956-01-02,"-85.654397, -144.848942",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT03012/8OWT03012_137.jpg
+ARCA048032V0356,1956-01-02,"-85.658089, -144.134352",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT03012/8OWT03012_146.jpg
+ARCA048032V0414,1956-01-02,"-85.680248, -139.287107",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT03012/8OWT03012_204.jpg
+ARCA054032V0197,1959-11-07,"-76.731499, 160.649465",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MBL/8MBL10042/8MBL10042_064.jpg
+ARCA054032V0204,1959-11-07,"-76.861034, 160.80397",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MBL/8MBL10042/8MBL10042_071.jpg
+ARCA054032V0229,1959-11-07,"-77.337036, 161.413403",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MBL/8MBL10042/8MBL10042_096.jpg
+ARCA054032V0235,1959-11-07,"-77.450183, 161.558545",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MBL/8MBL10042/8MBL10042_102.jpg
+ARCA057232V0138,1960-01-06,"-76.995636, -126.07374",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT10052/8MWT10052_143.jpg
+ARCA057232V0145,1960-01-06,"-77.109149, -126.150883",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT10052/8MWT10052_150.jpg
+ARCA058832V0146,1960-01-19,"-85.506223, -125.368578",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MTQ/8MTQ10031/8MTQ10031_154.jpg
+ARCA063732V0143,1947-02-18,"-80.122278, 158.123724",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MRD/8MRD02051/8MRD02051_147.jpg
+ARCA063732V0153,1947-02-18,"-79.955265, 158.215453",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MRD/8MRD02051/8MRD02051_157.jpg
+ARCA063732V0163,1947-02-18,"-79.783461, 158.325668",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MRD/8MRD02051/8MRD02051_167.jpg
+ARCA063732V0203,1947-02-18,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MRD/8MRD02051/8MRD02051_207.jpg
+ARCA071932V0220,1960-11-04,"-71.816256, 167.354284",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MTQ/8MTQ07012/8MTQ07012_091.jpg
+ARCA073532V0002,1961-01-15,"-73.506626, 169.819205",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MGY/8MGY07012/8MGY07012_006.jpg
+ARCA074732V0181,1961-01-11,"-80.265616, 159.86349",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT06031/8MWT06031_193.jpg
+ARCA074732V0199,1961-01-11,"-79.750452, 159.688505",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT06031/8MWT06031_211.jpg
+ARCA074732V0208,1961-01-11,"-79.480135, 159.647415",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT06031/8MWT06031_220.jpg
+ARCA075432V0215,1960-10-31,"-80.486663, 156.640408",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MGY/8MGY04031/8MGY04031_004.jpg
+ARCA075432V0225,1960-10-31,"-80.172938, 156.656461",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MGY/8MGY04031/8MGY04031_014.jpg
+ARCA075432V0235,1960-10-31,"-79.857977, 156.621903",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MGY/8MGY04031/8MGY04031_024.jpg
+ARCA077532V0132,1960-11-17,"-85.352464, 166.931998",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT09031/8MWT09031_131.jpg
+ARCA077532V0142,1960-11-17,"-85.109043, 167.447422",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT09031/8MWT09031_141.jpg
+ARCA077532V0163,1960-11-17,"-84.532067, 168.593353",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT09031/8MWT09031_162.jpg
+ARCA077532V0194,1960-11-17,"-83.738511, 169.840444",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT09031/8MWT09031_193.jpg
+ARCA077832V0386,1960-11-17,"-82.945991, 159.787193",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT09041/8MWT09041_181.jpg
+ARCA077832V0393,1960-11-17,"-82.812925, 160.603512",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT09041/8MWT09041_188.jpg
+ARCA077832V0395,1960-11-17,"-82.77454, 160.821033",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT09041/8MWT09041_190.jpg
+ARCA077832V0397,1960-11-17,"-82.736153, 161.059049",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT09041/8MWT09041_192.jpg
+ARCA085932V0052,1961-10-28,"-71.489012, 168.434224",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY03011/8NGY03011_060.jpg
+ARCA085932V0058,1961-10-28,"-71.700619, 168.446394",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY03011/8NGY03011_066.jpg
+ARCA085932V0064,1961-10-28,"-71.906135, 168.479898",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY03011/8NGY03011_072.jpg
+ARCA086032V0081,1961-10-28,"-72.070088, 167.234894",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY03011/8NGY03011_091.jpg
+ARCA088632V0005,1961-11-25,"-84.697001, -111.78601",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NRD/8NRD07041/8NRD07041_062.jpg
+ARCA088632V0009,1961-11-25,"-84.710514, -112.700405",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NRD/8NRD07041/8NRD07041_066.jpg
+ARCA088632V0013,1961-11-25,"-84.719532, -113.65061",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NRD/8NRD07041/8NRD07041_070.jpg
+ARCA088632V0017,1961-11-25,"-84.715019, -114.655707",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NRD/8NRD07041/8NRD07041_074.jpg
+ARCA094632V0138,1962-01-26,"-74.695417, 163.002254",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY02051/8NGY02051_145.jpg
+ARCA094632V0144,1962-01-26,"-74.599229, 162.450058",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY02051/8NGY02051_151.jpg
+ARCA094632V0150,1962-01-26,"-74.523979, 161.959443",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY02051/8NGY02051_157.jpg
+ARCA096300V0365,1962-01-27,"-77.406142, 160.81763",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NYL/8NYL04021/8NYL04021_022.jpg
+ARCA096300V0376,1962-01-27,"-77.321442, 160.796587",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NYL/8NYL04021/8NYL04021_033.jpg
+ARCA096500V0432,1962-01-27,"-77.527378, 161.212879",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NYL/8NYL04021/8NYL04021_089.jpg
+ARCA096500V0443,1962-01-27,"-77.43144, 161.231946",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NYL/8NYL04021/8NYL04021_100.jpg
+ARCA099732V0002,1962-11-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL04041/8NBL04041_007.jpg
+ARCA099732V0005,1962-11-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL04041/8NBL04041_010.jpg
+ARCA099732V0008,1962-11-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL04041/8NBL04041_013.jpg
+ARCA099732V0011,1962-11-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL04041/8NBL04041_016.jpg
+ARCA101732V0005,1962-11-09,"-75.224931, 169.496994",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NRD/8NRD04012/8NRD04012_009.jpg
+ARCA101732V0013,1962-11-09,"-75.189939, 169.654457",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NRD/8NRD04012/8NRD04012_017.jpg
+ARCA101732V0045,1962-11-09,"-75.047433, 170.276075",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NRD/8NRD04012/8NRD04012_049.jpg
+ARCA101732V0061,1962-11-09,"-74.975803, 170.582082",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NRD/8NRD04012/8NRD04012_065.jpg
+ARCA103532V0008,1962-11-25,"-72.661345, 169.386102",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL01032/8OYL01032_011.jpg
+ARCA103532V0013,1962-11-25,"-72.623853, 168.771559",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL01032/8OYL01032_016.jpg
+ARCA103532V0018,1962-11-25,"-72.571771, 168.236164",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL01032/8OYL01032_021.jpg
+ARCA103532V0027,1962-11-25,"-72.48428, 167.336209",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL01032/8OYL01032_030.jpg
+ARCA103532V0032,1962-11-25,"-72.432198, 166.852895",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL01032/8OYL01032_035.jpg
+ARCA103532V0037,1962-11-25,"-72.388454, 166.398749",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL01032/8OYL01032_040.jpg
+ARCA114332VX045,1963-02-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NRD/8NRD03051/8NRD03051_045.jpg
+ARCA115732V0001,1963-02-22,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NTQ/8NTQ01011/8NTQ01011_003.jpg
+ARCA115732V0007,1963-02-22,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NTQ/8NTQ01011/8NTQ01011_009.jpg
+ARCA120932V0057,1963-11-02,"-86.956834, -153.794312",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY04032/8NGY04032_063.jpg
+ARCA121432V0084,1963-11-04,"-77.597007, 167.281818",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NTQ/8NTQ04051/8NTQ04051_097.jpg
+ARCA126500V0286,1963-11-18,"-73.195527, 168.906632",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL05032/8NBL05032_107.jpg
+ARCA126500V0296,1963-11-18,"-73.165855, 169.007926",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL05032/8NBL05032_117.jpg
+ARCA126900V0169,1963-11-20,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL05041/8NBL05041_179.jpg
+ARCA126900V0175,1963-11-20,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL05041/8NBL05041_185.jpg
+ARCA128332V0143,1963-12-28,"-72.440347, 170.220543",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MGY/8MGY06052/8MGY06052_002.jpg
+ARCA128332V0146,1963-12-28,"-72.416779, 169.941985",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MGY/8MGY06052/8MGY06052_005.jpg
+ARCA128332V0151,1963-12-28,"-72.37392, 169.496283",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MGY/8MGY06052/8MGY06052_010.jpg
+ARCA128332V0159,1963-12-28,"-72.324635, 168.956302",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MGY/8MGY06052/8MGY06052_018.jpg
+ARCA128332V0162,1963-12-28,"-72.301068, 168.746315",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MGY/8MGY06052/8MGY06052_021.jpg
+ARCA135332V0327,1964-09-26,"-64.412883, -61.424944",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NWT/8NWT05022/8NWT05022_157.jpg
+ARCA136332V0072,1964-10-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY05031/8NGY05031_082.jpg
+ARCA136332V0073,1964-10-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY05031/8NGY05031_083.jpg
+ARCA136332V0074,1964-10-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY05031/8NGY05031_084.jpg
+ARCA136332V0075,1964-10-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY05031/8NGY05031_085.jpg
+ARCA136832V0254,1964-10-14,"-70.597785, 165.598274",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY05022/8NGY05022_082.jpg
+ARCA136832V0255,1964-10-14,"-70.606098, 165.595781",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY05022/8NGY05022_083.jpg
+ARCA136832V0256,1964-10-14,"-70.61469, 165.594949",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY05022/8NGY05022_084.jpg
+ARCA138232V0198,1964-10-28,"-77.486682, 166.069487",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NYL/8NYL06022/8NYL06022_021.jpg
+ARCA138232V0199,1964-10-28,"-77.507471, 166.107283",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NYL/8NYL06022/8NYL06022_022.jpg
+ARCA138532V0001,1964-11-03,"-72.78253, 166.015169",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NYL/8NYL06042/8NYL06042_005.jpg
+ARCA138532V0045,1964-11-03,"-72.47723, 163.307596",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NYL/8NYL06042/8NYL06042_049.jpg
+ARCA138932V0056,1964-11-03,"-72.779278, 165.895094",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NYL/8NYL06041/8NYL06041_062.jpg
+ARCA138932V0059,1964-11-03,"-72.803191, 166.098359",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NYL/8NYL06041/8NYL06041_065.jpg
+ARCA138932V0062,1964-11-03,"-72.825606, 166.306108",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NYL/8NYL06041/8NYL06041_068.jpg
+ARCA138932V0068,1964-11-03,"-72.876435, 166.791855",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NYL/8NYL06041/8NYL06041_074.jpg
+ARCA140400V0002,1964-11-04,"-85.518394, -178.709906",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL06022/8NBL06022_003.jpg
+ARCA140400V0006,1964-11-04,"-85.491179, -178.138346",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL06022/8NBL06022_007.jpg
+ARCA140400V0010,1964-11-04,"-85.459782, -177.455746",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL06022/8NBL06022_011.jpg
+ARCA140500V0014,1964-11-04,"-85.43046, -176.628904",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL06022/8NBL06022_017.jpg
+ARCA140500V0024,1964-11-04,"-85.50583, -178.186525",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL06022/8NBL06022_027.jpg
+ARCA140600V0040,1964-11-04,"-85.491182, -177.424403",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL06022/8NBL06022_043.jpg
+ARCA140700V0056,1964-11-04,"-85.553993, -177.537345",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL06022/8NBL06022_061.jpg
+ARCA140800V0060,1964-11-04,"-85.560274, -178.150753",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL06022/8NBL06022_068.jpg
+ARCA141000V0092,1964-11-04,"-85.577014, -177.250674",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL06022/8NBL06022_102.jpg
+ARCA141000V0096,1964-11-04,"-85.55818, -176.850656",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL06022/8NBL06022_106.jpg
+ARCA141000V0100,1964-11-04,"-85.530964, -176.383786",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL06022/8NBL06022_110.jpg
+ARCA141100V0112,1964-11-04,"-85.606331, -177.030728",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL06022/8NBL06022_123.jpg
+ARCA141200V0124,1964-11-04,"-85.586176, -176.63577",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL06022/8NBL06022_138.jpg
+ARCA141200V0128,1964-11-04,"-85.557233, -176.304519",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL06022/8NBL06022_142.jpg
+ARCA141300V0140,1964-11-04,"-85.632267, -176.717292",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL06022/8NBL06022_155.jpg
+ARCA141400V0144,1964-11-04,"-85.629052, -177.261849",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL06022/8NBL06022_161.jpg
+ARCA141400V0152,1964-11-04,"-85.58081, -176.435628",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL06022/8NBL06022_169.jpg
+ARCA143600V0047,1964-11-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY10051/8NGY10051_060.jpg
+ARCA143600VX067,1964-11-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY10051/8NGY10051_067.jpg
+ARCA143700V0061,1964-11-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY10051/8NGY10051_078.jpg
+ARCA143800V0079,1964-11-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY10051/8NGY10051_098.jpg
+ARCA143800V0089,1964-11-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY10051/8NGY10051_108.jpg
+ARCA143800VX117,1964-11-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY10051/8NGY10051_117.jpg
+ARCA143900V0105,1964-11-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY10051/8NGY10051_128.jpg
+ARCA144000V0123,1964-11-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY10052/8NGY10052_010.jpg
+ARCA145932V0160,1964-11-10,"-76.613634, 159.657593",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NWT/8NWT06012/8NWT06012_177.jpg
+ARCA145932V0164,1964-11-10,"-76.665291, 159.617005",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NWT/8NWT06012/8NWT06012_181.jpg
+ARCA145932V0188,1964-11-10,"-76.896824, 159.39685",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NWT/8NWT06012/8NWT06012_205.jpg
+ARCA146032V0201,1964-11-10,"-76.724832, 159.748455",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NWT/8NWT06012/8NWT06012_219.jpg
+ARCA146032V0204,1964-11-10,"-76.693183, 159.791615",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NWT/8NWT06012/8NWT06012_222.jpg
+ARCA146032V0205,1964-11-10,"-76.682249, 159.807727",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NWT/8NWT06012/8NWT06012_223.jpg
+ARCA146032V0208,1964-11-10,"-76.648297, 159.864121",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NWT/8NWT06012/8NWT06012_226.jpg
+ARCA146032V0209,1964-11-10,"-76.637363, 159.882535",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NWT/8NWT06012/8NWT06012_227.jpg
+ARCA151732V0093,1964-12-31,"-77.403699, 165.01523",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY06022/8NGY06022_104.jpg
+ARCA151732V0097,1964-12-31,"-77.364645, 164.992837",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY06022/8NGY06022_108.jpg
+ARCA151732V0103,1964-12-31,"-77.305283, 164.958002",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY06022/8NGY06022_114.jpg
+ARCA151732V0107,1964-12-31,"-77.266229, 164.933526",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY06022/8NGY06022_118.jpg
+ARCA153032V0129,1964-12-28,"-67.881571, 164.64043",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NYL/8NYL09011/8NYL09011_148.jpg
+ARCA153032V0137,1964-12-28,"-67.605667, 164.447829",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NYL/8NYL09011/8NYL09011_156.jpg
+ARCA153132V0143,1964-12-28,"-67.8389, 164.93564",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NYL/8NYL09011/8NYL09011_164.jpg
+ARCA155832V0125,1965-01-01,"-77.8627, 166.685994",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NWT/8NWT09052/8NWT09052_132.jpg
+ARCA156432V0159,1965-01-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NTQ/8NTQ09032/8NTQ09032_164.jpg
+ARCA156432V0160,1965-01-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NTQ/8NTQ09032/8NTQ09032_165.jpg
+ARCA157332V0069,1965-01-29,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NTQ/8NTQ09052/8NTQ09052_076.jpg
+ARCA159300V0024,1965-01-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY09042/8NGY09042_038.jpg
+ARCA159400V0032,1965-01-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY09042/8NGY09042_050.jpg
+ARCA159500VX078,1965-01-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY09042/8NGY09042_078.jpg
+ARCA159500VX084,1965-01-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY09042/8NGY09042_084.jpg
+ARCA161500V0060,1965-02-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL08012/8NBL08012_070.jpg
+ARCA164932V0011,1965-02-16,"-69.729457, 160.893351",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NTQ/8NTQ08012/8NTQ08012_015.jpg
+ARCA164932V0045,1965-02-16,"-70.111215, 162.633956",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NTQ/8NTQ08012/8NTQ08012_049.jpg
+ARCA164932V0058,1965-02-16,"-70.296207, 163.461374",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NTQ/8NTQ08012/8NTQ08012_062.jpg
+ARCA168032VX008,1966-08-11,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NBL/8NBL08031/8NBL08031_008.jpg
+ARCA172232V0088,1966-01-05,"-73.988095, -113.820399",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT07051/8MWT07051_092.jpg
+ARCA172232V0089,1966-01-05,"-73.953721, -113.82315",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT07051/8MWT07051_093.jpg
+ARCA172232V0090,1966-01-05,"-73.912473, -113.821774",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT07051/8MWT07051_094.jpg
+ARCA172232V0091,1966-01-05,"-73.872599, -113.8204",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT07051/8MWT07051_095.jpg
+ARCA172232V0092,1966-01-05,"-73.814852, -113.819021",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT07051/8MWT07051_096.jpg
+ARCA179932V0073,1967-02-12,"-77.672244, 167.03796",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MBL/8MBL07052/8MBL07052_076.jpg
+ARCA179932V0089,1967-02-12,"-77.733093, 166.89678",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MBL/8MBL07052/8MBL07052_092.jpg
+ARCA179932V0113,1967-02-12,"-77.824007, 166.684168",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MBL/8MBL07052/8MBL07052_116.jpg
+ARCA180232V0166,1966-11-04,"-69.071346, -70.91542",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MRD/8MRD09011/8MRD09011_051.jpg
+ARCA180232V0168,1966-11-04,"-69.024833, -70.972041",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MRD/8MRD09011/8MRD09011_053.jpg
+ARCA180332V0176,1966-11-04,"-68.788864, -70.266943",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MRD/8MRD09011/8MRD09011_035.jpg
+ARCA180332V0182,1966-11-04,"-69.011636, -70.254778",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MRD/8MRD09011/8MRD09011_041.jpg
+ARCA182332V0096,1966-11-25,"-68.416111, -66.195679",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NWT/8NWT07012/8NWT07012_232.jpg
+ARCA182332V0098,1966-11-25,"-68.391949, -66.064161",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NWT/8NWT07012/8NWT07012_234.jpg
+ARCA182332V0102,1966-11-25,"-68.346326, -65.787701",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NWT/8NWT07012/8NWT07012_238.jpg
+ARCA182332V0103,1966-11-25,"-68.335587, -65.7206",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NWT/8NWT07012/8NWT07012_239.jpg
+ARCA188832V0202,1966-12-05,"-78.089812, -85.239907",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY06011/8NGY06011_222.jpg
+ARCA188832V0204,1966-12-05,"-78.029603, -85.129687",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY06011/8NGY06011_224.jpg
+ARCA188832V0205,1966-12-05,"-78.003065, -85.070493",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY06011/8NGY06011_225.jpg
+ARCA188832V0206,1966-12-05,"-77.978568, -85.009259",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY06011/8NGY06011_226.jpg
+ARCA188832V0207,1966-12-05,"-77.941827, -84.941902",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY06011/8NGY06011_227.jpg
+ARCA189332V0309,1966-12-21,"-74.734908, -112.856057",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY03051/8NGY03051_332.jpg
+ARCA191432V0366,1966-12-05,"-72.417722, -96.022762",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NGY/8NGY06011/8NGY06011_396.jpg
+ARCA192332V0278,1966-12-21,"-78.888656, -162.04822",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NYL/8NYL07011/8NYL07011_287.jpg
+ARCA193932V0178,1966-12-29,"-73.518772, -82.499323",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MYL/8MYL09031/8MYL09031_190.jpg
+ARCA193932V0179,1966-12-29,"-73.534053, -82.497627",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MYL/8MYL09031/8MYL09031_191.jpg
+ARCA193932V0180,1966-12-29,"-73.548768, -82.494795",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MYL/8MYL09031/8MYL09031_192.jpg
+ARCA193932V0181,1966-12-29,"-73.562917, -82.491967",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MYL/8MYL09031/8MYL09031_193.jpg
+ARCA199232V0309,1967-01-01,"-74.912825, -107.859245",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MBL/8MBL09012/8MBL09012_346.jpg
+ARCA199232V0323,1967-01-01,"-74.384677, -107.955265",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MBL/8MBL09012/8MBL09012_360.jpg
+ARCA202032V1125,1971-12-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OGY/8OGY09011/8OGY09011_020.jpg
+ARCA202032V1133,1971-12-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OGY/8OGY09011/8OGY09011_028.jpg
+ARCA202032V1149,1971-12-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OGY/8OGY09011/8OGY09011_044.jpg
+ARCA202532V0015,1967-11-05,"-77.016876, -46.65112",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MBL/8MBL03021/8MBL03021_019.jpg
+ARCA202632V0020,1967-11-05,"-77.467619, -46.705083",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MBL/8MBL03021/8MBL03021_024.jpg
+ARCA203432V0085,1967-11-19,"-75.11932, -100.852117",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MBL/8MBL05041/8MBL05041_094.jpg
+ARCA209132V0299,1967-12-31,"-73.285997, -14.298602",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT01051/8MWT01051_305.jpg
+ARCA209132V0325,1967-12-31,"-74.219541, -13.652438",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT01051/8MWT01051_331.jpg
+ARCA209132V0332,1967-12-31,"-74.471191, -13.46086",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT01051/8MWT01051_338.jpg
+ARCA209632V0058,1967-12-30,"-77.321905, 161.051318",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OTQ/8OTQ08012/8OTQ08012_066.jpg
+ARCA209632V0065,1967-12-30,"-77.221747, 161.114007",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OTQ/8OTQ08012/8OTQ08012_073.jpg
+ARCA209632V0075,1967-12-30,"-77.079075, 161.201912",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OTQ/8OTQ08012/8OTQ08012_083.jpg
+ARCA209632V0082,1967-12-30,"-76.969404, 161.251625",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OTQ/8OTQ08012/8OTQ08012_090.jpg
+ARCA215332V0423,1968-12-27,"-65.454598, -62.695649",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT03012/8MWT03012_429.jpg
+ARCA215332V0430,1968-12-27,"-65.593078, -62.871188",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MWT/8MWT03012/8MWT03012_436.jpg
+ARCA215500V0012,1969-01-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/4BRD/4BRD11022/4BRD11022_015.jpg
+ARCA215500V0022,1969-01-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/4BRD/4BRD11022/4BRD11022_025.jpg
+ARCA215500V0031,1969-01-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/4BRD/4BRD11022/4BRD11022_037.jpg
+ARCA215500V0050,1969-01-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/4BRD/4BRD11022/4BRD11022_059.jpg
+ARCA216432V0224,1969-01-12,"-67.818303, -68.377978",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MGY/8MGY05022/8MGY05022_243.jpg
+ARCA216432V0237,1969-01-12,"-68.179271, -68.385938",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MGY/8MGY05022/8MGY05022_256.jpg
+ARCA216632V0306,1969-01-12,"-67.977241, -66.806243",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MGY/8MGY05022/8MGY05022_327.jpg
+ARCA216632V0315,1969-01-12,"-68.250663, -66.7882",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MGY/8MGY05022/8MGY05022_336.jpg
+ARCA216632V0318,1969-01-12,"-68.342266, -66.781262",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MGY/8MGY05022/8MGY05022_339.jpg
+ARCA216632V0321,1969-01-12,"-68.433869, -66.772932",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MGY/8MGY05022/8MGY05022_342.jpg
+ARCA216632V0328,1969-01-12,"-68.646222, -66.757666",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MGY/8MGY05022/8MGY05022_349.jpg
+ARCA226232V0212,1971-01-03,"-77.705452, 166.448727",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MYL/8MYL05042/8MYL05042_046.jpg
+ARCA226232V0213,1971-01-03,"-77.702742, 166.5309",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MYL/8MYL05042/8MYL05042_047.jpg
+ARCA226232V0217,1971-01-03,"-77.695519, 166.811712",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MYL/8MYL05042/8MYL05042_051.jpg
+ARCA228832V0064,1970-11-13,"-70.962094, 173.803327",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL01012/8OYL01012_067.jpg
+ARCA228832V0070,1970-11-13,"-70.960498, 174.135143",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL01012/8OYL01012_073.jpg
+ARCA228832V0076,1970-11-13,"-70.957308, 174.47015",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL01012/8OYL01012_079.jpg
+ARCA228832V0095,1970-11-13,"-70.96688, 175.535789",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL01012/8OYL01012_098.jpg
+ARCA230132V0108,1970-12-11,"-77.563497, 160.897614",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL03021/8OYL03021_131.jpg
+ARCA230132V0110,1970-12-11,"-77.566895, 161.335812",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL03021/8OYL03021_133.jpg
+ARCA230132V0112,1970-12-11,"-77.556706, 161.75701",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL03021/8OYL03021_135.jpg
+ARCA230132V0120,1970-12-11,"-77.536323, 163.424964",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL03021/8OYL03021_143.jpg
+ARCA230432V0204,1971-01-09,"-78.493113, -166.007475",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL03022/8OYL03022_024.jpg
+ARCA231000V0006,1971-01-04,"-74.543797, 164.913269",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OBL/8OBL02012/8OBL02012_008.jpg
+ARCA235100V0043,1975-02-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MBL/8MBL01032/8MBL01032_321.jpg
+ARCA235200V0001,1975-02-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MBL/8MBL01032/8MBL01032_327.jpg
+ARCA235200V0006,1975-02-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MBL/8MBL01032/8MBL01032_332.jpg
+ARCA235200V0012,1975-02-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MBL/8MBL01032/8MBL01032_338.jpg
+ARCA236500V0001,1975-02-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL09051/8OYL09051_218.jpg
+ARCA236600V0003,1975-02-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL09051/8OYL09051_224.jpg
+ARCA236600V0009,1975-02-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL09051/8OYL09051_230.jpg
+ARCA236600V0016,1975-02-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL09051/8OYL09051_237.jpg
+ARCA236600V0022,1975-02-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL09051/8OYL09051_243.jpg
+ARCA241632V0043,1974-01-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OGY/8OGY01021/8OGY01021_043.jpg
+ARCA241632V0046,1974-01-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OGY/8OGY01021/8OGY01021_046.jpg
+ARCA242532V0065,1974-01-01,"-77.520929, 169.318593",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OGY/8OGY01032/8OGY01032_065.jpg
+ARCA242532V0068,1974-01-01,"-77.492403, 169.295648",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OGY/8OGY01032/8OGY01032_068.jpg
+ARCA242532V0071,1974-01-01,"-77.463257, 169.274564",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OGY/8OGY01032/8OGY01032_071.jpg
+ARCA242532V0072,1974-01-01,"-77.452094, 169.265884",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OGY/8OGY01032/8OGY01032_072.jpg
+ARCA251732V0135,1983-12-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8ORD/8ORD05021/8ORD05021_137.jpg
+ARCA251732V0145,1983-12-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8ORD/8ORD05021/8ORD05021_147.jpg
+ARCA273100V0062,1985-01-14,"-85.371981, 167.805639",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL09021/8OYL09021_062.jpg
+ARCA273300V0140,1985-01-14,"-85.287444, 166.435297",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OYL/8OYL09021/8OYL09021_140.jpg
+ARCA281900V0086,1984-11-12,"-74.922011, 163.842455",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OTQ/8OTQ05052/8OTQ05052_097.jpg
+ARCA281900V0092,1984-11-12,"-74.809073, 164.554437",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OTQ/8OTQ05052/8OTQ05052_103.jpg
+ARCA282000V0117,1984-11-12,"-75.169009, 165.104687",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OTQ/8OTQ05052/8OTQ05052_128.jpg
+ARCA291400V0210,1980-12-22,"-80.032485, 159.217492",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT09032/8OWT09032_210.jpg
+ARCA291500V0230,1980-12-22,"-80.146262, 158.574148",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT09032/8OWT09032_230.jpg
+ARCA291500V0240,1980-12-22,"-80.29236, 157.05484",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT09032/8OWT09032_240.jpg
+ARCA291500V0250,1980-12-22,"-80.412868, 155.867783",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT09032/8OWT09032_250.jpg
+ARCA291600V0002,1980-12-22,"-79.295743, 158.006799",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT09011/8OWT09011_002.jpg
+ARCA291600V0012,1980-12-22,"-79.425507, 156.825968",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT09011/8OWT09011_012.jpg
+ARCA291600V0022,1980-12-22,"-79.558504, 155.599674",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT09011/8OWT09011_022.jpg
+ARCA294200V0039,1989-01-21,"-77.417276, 163.670082",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8ORD/8ORD08021/8ORD08021_039.jpg
+ARCA294200V0042,1989-01-21,"-77.411593, 163.662504",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8ORD/8ORD08021/8ORD08021_042.jpg
+ARCA294200V0050,1989-01-21,"-77.396816, 163.642297",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8ORD/8ORD08021/8ORD08021_050.jpg
+ARCA294200V0052,1989-01-21,"-77.393153, 163.636866",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8ORD/8ORD08021/8ORD08021_052.jpg
+ARCA294300V0056,1989-01-21,"-77.392857, 163.659584",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8ORD/8ORD08021/8ORD08021_056.jpg
+ARCA294300V0061,1989-01-21,"-77.400563, 163.67015",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8ORD/8ORD08021/8ORD08021_061.jpg
+ARCA294300V0062,1989-01-21,"-77.401931, 163.672014",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8ORD/8ORD08021/8ORD08021_062.jpg
+ARCA294300V0067,1989-01-21,"-77.409389, 163.682578",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8ORD/8ORD08021/8ORD08021_067.jpg
+ARCA294300V0072,1989-01-21,"-77.417219, 163.693268",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8ORD/8ORD08021/8ORD08021_072.jpg
+ARCA294300V0082,1989-01-21,"-77.432259, 163.714524",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8ORD/8ORD08021/8ORD08021_082.jpg
+ARCA294400V0092,1989-01-21,"-77.426959, 163.733937",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8ORD/8ORD08021/8ORD08021_092.jpg
+ARCA294400V0112,1989-01-21,"-77.39718, 163.692185",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8ORD/8ORD08021/8ORD08021_112.jpg
+ARCA296100V0011,1989-01-13,"-77.764742, 160.033968",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8ORD/8ORD08011/8ORD08011_011.jpg
+ARCA307400V0056,1993-11-21,"-77.824632, 160.16719",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OTQ/8OTQ08022/8OTQ08022_056.jpg
+ARCA307500V0036,1993-11-21,"-77.836103, 160.26482",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OTQ/8OTQ08022/8OTQ08022_036.jpg
+ARCA307600V0025,1993-11-21,"-77.854113, 160.245686",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OTQ/8OTQ08022/8OTQ08022_025.jpg
+ARCA307700V0309,1993-11-21,"-77.813948, 160.6563",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OTQ/8OTQ08021/8OTQ08021_309.jpg
+ARCA307800V0011,1993-11-21,"-77.834729, 160.735047",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OTQ/8OTQ08022/8OTQ08022_011.jpg
+ARCA307900V0293,1993-11-21,"-77.91019, 160.286437",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OTQ/8OTQ08021/8OTQ08021_293.jpg
+ARCA307900V0303,1993-11-21,"-77.830768, 160.946523",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OTQ/8OTQ08021/8OTQ08021_303.jpg
+ARCA308000V0238,1993-11-21,"-77.534433, 163.143958",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OTQ/8OTQ08021/8OTQ08021_238.jpg
+ARCA315200V0064,1995-11-24,"-85.518804, -176.674175",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT07032/8OWT07032_064.jpg
+ARCA315200V0075,1995-11-24,"-85.517321, -177.994761",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT07032/8OWT07032_075.jpg
+ARCA315300V0086,1995-11-24,"-85.533642, -178.122253",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT07032/8OWT07032_086.jpg
+ARCA315300V0097,1995-11-24,"-85.532157, -176.887795",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT07032/8OWT07032_097.jpg
+ARCA315400V0120,1995-11-24,"-85.544027, -177.542139",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT07032/8OWT07032_120.jpg
+ARCA315600V0003,1995-11-24,"-85.351147, -177.942642",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT07022/8OWT07022_003.jpg
+ARCA315600V0014,1995-11-24,"-85.456494, -178.420412",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT07022/8OWT07022_014.jpg
+ARCA315700V0025,1995-11-24,"-85.290306, -177.825516",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OWT/8OWT07022/8OWT07022_025.jpg
+ARCA331532V0289,1972-01-04,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8OTQ/8OTQ06032/8OTQ06032_287.jpg
+ARCA331700V0022,1967-02-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8HGY/8HGY03052/8HGY03052_022.jpg
+ARCA332000V0071,1947-02-15,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8QBL/8QBL09042/8QBL09042_080.jpg
+ARCA332000V0080,1947-02-15,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8QBL/8QBL09042/8QBL09042_089.jpg
+ARCA332000V0089,1947-02-15,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8QBL/8QBL09042/8QBL09042_098.jpg
+ARCA332000V0098,1947-02-15,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8QBL/8QBL09042/8QBL09042_107.jpg
+ARCA440632V0002,1970-01-01,,https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8NTQ/8NTQ04031/8NTQ04031_012.jpg
+ARCA511732V0091,1946-12-30,"-72.14581, -101.919374",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MTQ/8MTQ02012/8MTQ02012_094.jpg
+ARCA511732V0097,1946-12-30,"-72.152148, -101.513738",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MTQ/8MTQ02012/8MTQ02012_100.jpg
+ARCA511732V0103,1946-12-30,"-72.154261, -101.101757",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MTQ/8MTQ02012/8MTQ02012_106.jpg
+ARCA511732V0108,1946-12-30,"-72.156373, -100.761614",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MTQ/8MTQ02012/8MTQ02012_111.jpg
+ARCA512032V0069,1947-01-24,"-74.218464, -120.312743",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MTQ/8MTQ02051/8MTQ02051_068.jpg
+ARCA512032V0099,1947-01-24,"-74.223953, -121.983357",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MTQ/8MTQ02051/8MTQ02051_098.jpg
+ARCA512032V0139,1947-01-24,"-74.205656, -124.201104",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MTQ/8MTQ02051/8MTQ02051_138.jpg
+ARCA512032V0159,1947-01-24,"-74.227613, -125.313627",https://ims.cr.usgs.gov/browse/aircraft/phoenix/aerial/8MTQ/8MTQ02051/8MTQ02051_158.jpg

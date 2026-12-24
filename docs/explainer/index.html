@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Antarctica circle pipeline</title>
+<meta name="claude:search" content="An animated explainer of a pipeline that turns USGS aerial photos of Antarctica into one large circular print. Watch or scrub 315 photos sorting themselves into a circle, set a print size to see how many photos it needs, and follow GIFs of cropping, checking, scoring, choosing, arranging, swapping and joining coastlines into long vertical lines. The page darkens from white to black as it goes down, like the print. Also: photo mosaic, how it works, visual walkthrough.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--g1:light-dark(#fff,#30363a);--g2:light-dark(#e9ecee,#262b2f);--g3:light-dark(#cdd3d6,#1d2124);--g4:light-dark(#33393d,#15181a);--g5:light-dark(#191c1f,#0b0d0e);
+--ink:light-dark(#0d0f10,#f3f5f6);--soft:light-dark(#3d4549,#c3cacd);--mark:light-dark(#b93400,#ff8a5c);--line:light-dark(#0d0f1033,#ffffff33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:96px}
+body{margin:0;background:#000;color:var(--ink);font:17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px);background:var(--g1);color:var(--ink)}
+.band>*{max-width:1240px;margin-inline:auto}
+.b2{background:var(--g2)}.b3{background:var(--g3)}.b4{background:var(--g4)}.b5{background:var(--g5)}.b6{background:#000}
+.b4,.b5,.b6{--ink:#f3f5f6;--soft:#c3cacd;--mark:#ff8a5c;--line:#ffffff33}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:650;font-stretch:112%;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:20px;line-height:1.2}
+p{margin:14px 0 0;max-width:64ch}figure{margin:0}
+figcaption,.note{font-size:15px;color:var(--soft);margin-top:10px;max-width:64ch}
+img,canvas{display:block;width:100%;height:auto}
+code{font:.92em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center}
+.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.top{align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:36px}
+.three h3{margin-top:14px}.three p{margin-top:6px;font-size:16px}
+.gap{margin-top:clamp(40px,6vw,80px)}
+button{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);border-radius:3px;background:none;color:var(--ink);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--ink);color:var(--g1)}
+.b2 button.main{color:var(--g2)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ff5a1f;outline-offset:2px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:#ff5a1f}
+nav{position:sticky;top:0;z-index:2;background:var(--g1);border-bottom:1px solid var(--line);display:flex;gap:22px;align-items:center;padding:6px max(5vw,16px);overflow-x:auto}
+nav a{color:var(--ink);text-decoration:none;flex:none;padding:10px 0}nav a:hover{text-decoration:underline}
+nav button{flex:none;margin-left:auto}
+.hero{padding-top:clamp(24px,3vw,48px)}
+.hero canvas{aspect-ratio:1}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+#says{min-height:5em}
+.big{font-size:clamp(56px,9vw,112px);line-height:1;font-weight:650;font-stretch:112%;font-variant-numeric:tabular-nums}
+label{display:flex;justify-content:space-between;gap:12px;margin-top:16px}label b{font-variant-numeric:tabular-nums}
+#archive{position:relative;height:64px;margin-top:28px;background:var(--ink);display:flex}
+#archive i{flex:1;border-right:2px solid var(--g2)}#archive i:last-child{border:0}
+#archive button{position:absolute;top:0;height:64px;width:28px;margin-left:-14px;padding:0;border:0;min-height:0}
+#archive button::after{content:"";position:absolute;inset:-6px 11px;background:#ff5a1f}
+#archive button[aria-pressed=true]{background:none}#archive button[aria-pressed=true]::after{inset:-12px 9px}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-top:14px}
+#page{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
+#page span{aspect-ratio:1;display:grid;place-items:center;font-size:clamp(9px,1.1vw,13px);background:var(--g1);color:var(--ink)}
+#page .no{opacity:.4}#page .yes{background:#ff5a1f;color:#000;font-weight:700}
+.id{font:600 clamp(20px,3.4vw,38px)/1.2 ui-monospace,Menlo,monospace;margin-top:28px}.id mark{background:#ff5a1f;color:#000;padding:0 .12em}
+#why{display:flex;height:56px;margin-top:28px;gap:2px}#why i{background:#ff5a1f}#why i:first-child{background:var(--ink)}
+#whys{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:12px}#whys b{font-size:22px;font-variant-numeric:tabular-nums}
+#tones{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;height:190px;gap:2px}
+#tones div{display:flex;flex-direction:column;justify-content:end;height:100%;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
+#tones i{display:block;border:1px solid #ffffff55;border-bottom:0}
+.weights{display:flex;gap:2px;margin-top:22px}.weights span{background:#ffffff1f;padding:12px;font-size:15px}.weights b{display:block;font-size:24px}
+dl{margin:24px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+dl div{border-top:1px solid var(--line);padding:12px 0}dt{font-weight:650}dd{margin:0;font-size:16px;color:var(--soft)}
+#long{display:grid;gap:6px}#long div{display:flex;align-items:center;gap:10px;height:30px}#long span{flex:0 0 125px;font-size:15px}#long i{height:100%;background:#8b9296}#long b{font-size:20px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,64px);margin-top:clamp(32px,4vw,56px)}.duo img{aspect-ratio:1.12;object-fit:contain;background:#0c0c0c}.duo h3{margin-top:18px}.duo p{margin-top:8px}
+#rows{display:grid;gap:2px}#rows div{display:flex;align-items:center;gap:8px;font-size:13px;height:22px;font-variant-numeric:tabular-nums}
+#rows i{height:100%;border:1px solid #ffffff44}
+.sum{font-size:clamp(18px,2.2vw,24px);line-height:1.4;font-weight:600;margin-top:20px}
+.cmd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px}.cmd code{background:#ffffff1a;padding:11px 14px;font-size:16px}
+.b6 a{color:var(--mark)}
+@media(max-width:899px){nav{position:static}html{scroll-padding-top:0}}
+@media(max-width:760px){.two,.flip{grid-template-columns:minmax(0,1fr)}.three,.duo{grid-template-columns:minmax(0,1fr)}.three figure{display:grid;grid-template-columns:2fr 3fr;gap:0 16px}.three figure>div{align-self:center}.three h3{margin:0}#says{min-height:0}#page{grid-template-columns:repeat(10,minmax(0,1fr))}.pic{order:-1}}
+@media(max-width:480px){dl{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+
+<nav aria-label="Sections"><a href="#search">Search</a><a href="#crop">Crop</a><a href="#check">Check</a><a href="#score">Score</a><a href="#choose">Choose</a><a href="#arrange">Arrange</a><a href="#swap">Swap</a><a href="#verify">Verify</a><a href="#lines">Lines</a><button id="pause" aria-pressed="false">Pause GIFs</button></nav>
+
+<header class="band hero"><div class="two">
+<div><h1>How 315 aerial photos become one circle</h1>
+<p>The pipeline takes USGS survey photos of Antarctica, measures how bright each one is, and stacks them from snowfield to black ocean. No one has to look at a photo along the way.</p>
+<div class="steps" id="stages"></div>
+<input type="range" id="scrub" min="0" max="4" step="0.01" value="4" aria-label="Scrub through the arrangement">
+<p id="says" aria-live="polite"></p></div>
+<div class="pic"><canvas id="disc" role="img" aria-label="315 small aerial photos moving from film order into a circle, white at the top and black at the bottom"></canvas></div>
+</div></header>
+
+<section class="band b2" id="search">
+<div class="two"><div><h2>The print size sets how many photos it needs</h2>
+<p>Each cropped preview is about 540 pixels wide. Photos are printed at close to that size, so a bigger or finer print needs more of them.</p>
+<label for="inches"><span>Circle width</span><b id="inches-o"></b></label><input type="range" id="inches" min="12" max="60" step="1" value="36">
+<label for="dpi"><span>Resolution</span><b id="dpi-o"></b></label><input type="range" id="dpi" min="150" max="600" step="50" value="600"></div>
+<div><div class="big" id="count"></div><p id="counts"></p></div></div>
+
+<div class="gap"><h2>Searches are spread across the whole archive</h2>
+<p>The archive lists 372,505 records on 3,725 pages. Neighboring frames overlap, so the search splits the archive into equal stretches and opens one random page in each.</p>
+<div id="archive"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="ends"><span>Page 1</span><span id="which"></span><span>Page 3,725</span></div>
+<div class="steps"><button class="main" id="again">Draw 10 new pages</button></div></div>
+
+<div class="two gap"><div><h3>Up to three photos come from each page</h3>
+<p>Only straight-down photos count, one from each third of those on the page. The letter in the ID tells them apart: V is vertical, L and R look sideways, and an X after the letter usually means a slate, map or logbook page.</p>
+<div class="id" aria-label="ARCA192332V0289, with the V marked">ARCA192332<mark>V</mark>0289</div>
+<p class="note">Requests go out one at a time with a pause after each, because USGS refuses bursts. With an API token, searches use the official service and run several times faster.</p></div>
+<figure><div id="page" aria-hidden="true"></div><figcaption>An example page of 100 results. The letters are made up to show the rule; orange frames are picked.</figcaption></figure></div>
+</section>
+
+<section class="band b3" id="crop"><div class="two flip">
+<figure class="pic"><img data-gif="crop" src="crop.gif" width="652" height="598" alt="Brightness curves are drawn along a scan, orange lines settle on the edges of the photo, and a square is cut from the middle"></figure>
+<div><h2>The film border is found from light alone</h2>
+<p>The white curves show how bright the scan is along each side. Film around the photo is nearly black, so its edge is the sharpest step near where an edge normally falls.</p>
+<p>The largest centered square is cut from inside those edges, then trimmed by another 7.5% per side to clear notches, rounded corners and lettering.</p>
+<p>If a photo is so dark that there is no clear step, the usual position is used.</p></div></div>
+
+<div class="gap" id="check"><h2>Unusable frames are thrown out automatically</h2>
+<div class="three">
+<figure><img data-gif="slate" src="slate.gif" width="360" height="360" alt="Handwriting on a film slate lights up in orange"><div><h3>Slate</h3><p>Handwriting shows up as thin bright strokes on flat ground. Most slates are already caught by their ID.</p></div></figure>
+<figure><img data-gif="border" src="border.gif" width="360" height="360" alt="Orange lines sweep in from each side and stop at the film border"><div><h3>Border</h3><p>A straight step along at least 85% of one side is film border, not landscape. Printed film text is caught too.</p></div></figure>
+<figure><img data-gif="vignette" src="vignette.gif" width="360" height="360" alt="A round shading pattern is fitted to a photo and drawn as orange rings"><div><h3>Vignette</h3><p>If a smooth round pattern explains most of what you see, the photo is mostly lens shading.</p></div></figure>
+</div>
+<div id="why" aria-hidden="true"></div><div id="whys"></div>
+<p class="note">Photos measured for the 600 dpi print when this page was made; that search was still running. If the film edge shows on two or more frames, and at least a quarter, of a roll, the whole roll is left out.</p></div>
+</section>
+
+<section class="band b4" id="score"><div class="two">
+<div><h2>A score picks landscape over blank snow</h2>
+<p>Three things are measured once lens shading is taken out. Each is ranked against the 60 photos closest in brightness, since dark photos have less range and would always lose to bright ones.</p>
+<div class="weights"><span style="flex:4"><b>40%</b>Outlines: coasts, ridges, cracks</span><span style="flex:3"><b>30%</b>Shapes: big light and dark areas</span><span style="flex:3"><b>30%</b>Variety: detail that gathers</span></div>
+<p>The score measures how much is going on, not taste. A lone iceberg in black water scores low.</p></div>
+<figure class="pic"><img data-gif="score" src="score.gif" width="672" height="418" alt="A glacier photo and a plain snow photo of similar brightness are measured for outlines, shapes and variety; the glacier scores far higher"><figcaption>Two photos from the first print, close in brightness.</figcaption></figure></div>
+
+<div class="gap" id="choose"><h2>Choosing evens out the tones</h2>
+<p>The archive is mostly pale. Picking at random would give a circle that is mostly pale gray, so each pick goes to the emptiest of 12 tones and takes the best photo there.</p>
+<div class="two top" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">
+<figure><h3 style="margin-bottom:16px">What the search found</h3><div id="tones"></div><figcaption>Usable photos of each tone, darkest to brightest.</figcaption></figure>
+<figure><h3 style="margin-bottom:16px">What gets picked</h3><img data-gif="pick" src="pick.gif" width="624" height="520" alt="Twelve columns, one per tone, fill evenly with photos"><figcaption>The first 120 picks from those photos, starting with an empty circle.</figcaption></figure></div>
+<p>Photos from the same film roll look alike, so each one taken makes the rest of its roll less attractive, and no roll gives more than 6. <code>make</code> keeps searching until it has two photos to choose from for each one it needs.</p></div>
+</section>
+
+<section class="band b5" id="arrange"><div class="two flip">
+<figure class="pic"><img data-gif="apart" src="apart.gif" width="520" height="564" alt="A circle of photos with orange lines joining neighbors from the same film roll; the lines disappear as photos trade places"></figure>
+<div><h2>Look-alikes are moved apart without touching the gradient</h2>
+<p>Row lengths follow the circle, and brightness decides which row a photo is in. Within its row a photo can sit anywhere, so that is where the rearranging happens.</p>
+<p>Two photos in the same row trade places, 1,000 tries per photo. Swaps that separate look-alikes are kept. Early on some bad swaps are kept too, which stops it getting stuck.</p>
+<p>Orange lines join touching photos from the same roll. In the first print's 315 photos they drop from <b>58 to 4</b>.</p>
+<p class="note"><code>make</code> does this for new prints. The first print keeps its original random order within rows, which is what the animation at the top shows.</p></div></div></section>
+
+<section class="band b6" id="swap"><div class="two">
+<div><h2>One photo can be replaced and the rest stay put</h2>
+<p>The slot order is saved, so a swap changes one place in the list. Options must be within 10 brightness levels of the old photo. They are then ranked by a cost, lowest first:</p>
+<p class="sum">brightness difference<br>+ 15 × (1 − interest score)<br>+ 3 × photos already used from its roll, up to 3</p>
+<p>So a completely dull photo is as bad as one that is 15 levels off.</p></div>
+<figure class="pic"><img data-gif="swap" src="swap.gif" width="660" height="500" alt="A plain photo in the circle is outlined, four options appear beside it, and the best one moves into its place"><figcaption>A mock swap of one of the first print's plainest photos. Nothing in the project was changed.</figcaption></figure></div>
+
+<div class="two top gap" id="verify"><div><h2>The finished file is checked, not assumed</h2>
+<p><code>make</code> opens the print it just saved and tests ten things. Any failure ends the run with an error.</p>
+<dl>
+<div><dt>Size</dt><dd>As many pixels across as asked</dd></div>
+<div><dt>Resolution</dt><dd>The file carries the right dpi</dd></div>
+<div><dt>Photos</dt><dd>None repeated or missing</dd></div>
+<div><dt>Slates</dt><dd>No slate or logbook IDs</dd></div>
+<div><dt>Neighbors</dt><dd>No touching photos from one roll</dd></div>
+<div><dt>Placement</dt><dd>Each whole photo matches its slot</dd></div>
+<div><dt>Vignetting</dt><dd>None that are mostly lens shading</dd></div>
+<div><dt>Sharpness</dt><dd>Enlarged 1.25 times at most</dd></div>
+<div><dt>Gradient</dt><dd>No row over 3 levels lighter than the one above</dd></div>
+<div><dt>Margin</dt><dd>White outside the circle</dd></div></dl></div>
+<figure><h3 style="margin-bottom:16px">The gradient, row by row</h3><div id="rows"></div><figcaption>Average brightness of the photos in each row of the first print, from 0 (black) to 255 (white).</figcaption></figure></div>
+
+<div class="gap" id="lines"><div class="two flip">
+<figure class="pic"><img data-gif="vertical" src="vertical.gif" width="600" height="600" alt="Four orange lines grow down the circle photo by photo, then the other photos settle around them and the orange fades to show the finished picture"></figure>
+<div><h2>An experiment runs coastlines down the circle</h2>
+<p>Coasts and ridges in separate photos are joined into long lines from the snow to the dark. Each photo stays within 10 brightness levels of its row, so the gradient holds.</p>
+<p>It works on a copy of a circle and isn’t part of <code>make</code>. This is its real result, with 4 lines through 53 photos.</p></div></div>
+<div class="duo">
+<figure><img data-gif="trace" src="trace.gif" width="480" height="534" alt="A photo is turned through many angles with an orange line traced on each, then stood on end at the clearest one"><div><h3>Find a line in each photo</h3>
+<p>Every photo is turned 28 ways. At each angle, the path that best follows light above and dark below is traced from side to side. A line is only as clear as its weakest parts, so a gap can’t hide behind one strong cliff. Lines straight enough to be film edges are dropped, and the photo is then stood on end.</p></div></figure>
+<figure><img data-gif="join" src="join.gif" width="600" height="484" alt="Two photos are refused under a line, one for its angle and one for its tones; a third slides sideways until its line meets the one above"><div><h3>Match it to the photo above</h3>
+<p>The next photo must pick the line up within 10 pixels, bend it by 15° at most, and keep the tones on both sides within 45 levels. Photos can slide sideways and zoom up to 1.25 times to fit. The first two shown here come from other lines and fail; the third is the one the experiment used.</p></div></figure>
+</div>
+<div class="two top" style="margin-top:clamp(32px,4vw,56px)">
+<div><h3>Search for the longest line</h3>
+<p>The search starts from every row, going both down and up, and keeps the 250 best partial lines at each step. Every join is measured again in the drawn photo. If one doesn’t hold, that photo is ruled out and the search runs again.</p>
+<h3 style="margin-top:28px">Settle the rest around it</h3>
+<p>The other photos trade places within their row and turn by quarters until the edges that meet have similar tones. Seams beside a line count double.</p></div>
+<figure><h3 style="margin-bottom:16px">Photos in an unbroken line</h3><div id="long"></div><figcaption id="luck"></figcaption></figure></div></div>
+
+<div class="gap"><h2>Run it yourself</h2>
+<div class="cmd"><code id="cmd">uv run antarctica --root prints/600dpi make 36 --dpi 600</code><button data-copy="cmd">Copy</button></div>
+<p class="note">Makes a whole print. A large one takes a few hours. Stop it at any point; the same command carries on from where it was.</p>
+<div class="cmd"><code id="cmd2">uv run antarctica --root prints/vertical-test vertical --count 4</code><button data-copy="cmd2">Copy</button></div>
+<p class="note">Runs the lines experiment on the photos in that folder.</p>
+<p class="note">Photos: U.S. Geological Survey, EROS Archive, Antarctic Single Frame Records, <a href="https://doi.org/10.5066/F7MW2FDP">doi:10.5066/F7MW2FDP</a>.</p></div>
+</section>
+
+<script>
+// tiles start (written by render.py)
+// [place in atlas.jpg, brightness, x, y, w, h] in slot order
+const ACROSS = 21, CELL = 88;
+const TILES = [[134,231.3,0.28205,0.0,0.07265,0.05],[178,234.9,0.3547,0.0,0.07265,0.05],[136,237.0,0.42735,0.0,0.07265,0.05],[135,232.6,0.5,0.0,0.07265,0.05],[133,235.2,0.57265,0.0,0.07265,0.05],[189,233.5,0.6453,0.0,0.07265,0.05],[132,226.9,0.2,0.05,0.05455,0.05],[137,228.3,0.25455,0.05,0.05455,0.05],[201,232.1,0.3091,0.05,0.05455,0.05],[141,230.1,0.36365,0.05,0.05455,0.05],[208,238.8,0.4182,0.05,0.05455,0.05],[143,230.0,0.47275,0.05,0.0545,0.05],[192,228.4,0.52725,0.05,0.05455,0.05],[190,226.3,0.5818,0.05,0.05455,0.05],[195,236.6,0.63635,0.05,0.05455,0.05],[127,226.6,0.6909,0.05,0.05455,0.05],[193,227.9,0.74545,0.05,0.05455,0.05],[123,227.3,0.14295,0.1,0.0549,0.05],[194,229.6,0.19785,0.1,0.05495,0.05],[32,224.0,0.2528,0.1,0.05495,0.05],[196,223.3,0.30775,0.1,0.0549,0.05],[115,223.8,0.36265,0.1,0.05495,0.05],[120,226.9,0.4176,0.1,0.05495,0.05],[139,223.0,0.47255,0.1,0.0549,0.05],[140,228.7,0.52745,0.1,0.05495,0.05],[145,225.5,0.5824,0.1,0.05495,0.05],[147,220.7,0.63735,0.1,0.0549,0.05],[144,234.2,0.69225,0.1,0.05495,0.05],[191,224.7,0.7472,0.1,0.05495,0.05],[301,223.1,0.80215,0.1,0.0549,0.05],[184,212.9,0.1,0.15,0.05335,0.05],[71,214.1,0.15335,0.15,0.0533,0.05],[183,215.9,0.20665,0.15,0.05335,0.05],[26,214.7,0.26,0.15,0.05335,0.05],[33,222.8,0.31335,0.15,0.0533,0.05],[16,216.4,0.36665,0.15,0.05335,0.05],[14,214.4,0.42,0.15,0.05335,0.05],[31,217.1,0.47335,0.15,0.0533,0.05],[116,219.5,0.52665,0.15,0.05335,0.05],[17,214.5,0.58,0.15,0.05335,0.05],[121,218.2,0.63335,0.15,0.0533,0.05],[41,222.3,0.68665,0.15,0.05335,0.05],[27,213.4,0.74,0.15,0.05335,0.05],[114,218.9,0.79335,0.15,0.0533,0.05],[15,219.3,0.84665,0.15,0.05335,0.05],[90,197.2,0.067,0.2,0.05095,0.05],[102,198.7,0.11795,0.2,0.0509,0.05],[264,199.8,0.16885,0.2,0.05095,0.05],[119,211.1,0.2198,0.2,0.05095,0.05],[129,199.1,0.27075,0.2,0.05095,0.05],[94,215.5,0.3217,0.2,0.05095,0.05],[42,211.9,0.37265,0.2,0.05095,0.05],[267,199.0,0.4236,0.2,0.05095,0.05],[69,212.5,0.47455,0.2,0.0509,0.05],[122,211.4,0.52545,0.2,0.05095,0.05],[152,206.2,0.5764,0.2,0.05095,0.05],[146,215.7,0.62735,0.2,0.05095,0.05],[25,203.2,0.6783,0.2,0.05095,0.05],[206,212.6,0.72925,0.2,0.05095,0.05],[130,217.6,0.7802,0.2,0.05095,0.05],[62,197.6,0.83115,0.2,0.0509,0.05],[181,201.4,0.88205,0.2,0.05095,0.05],[117,195.0,0.04175,0.25,0.0509,0.05],[207,193.8,0.09265,0.25,0.05095,0.05],[151,193.2,0.1436,0.25,0.0509,0.05],[64,190.8,0.1945,0.25,0.0509,0.05],[61,196.1,0.2454,0.25,0.05095,0.05],[163,194.2,0.29635,0.25,0.0509,0.05],[186,191.1,0.34725,0.25,0.0509,0.05],[100,191.0,0.39815,0.25,0.05095,0.05],[103,189.3,0.4491,0.25,0.0509,0.05],[150,193.2,0.5,0.25,0.0509,0.05],[148,192.5,0.5509,0.25,0.05095,0.05],[101,186.3,0.60185,0.25,0.0509,0.05],[202,193.9,0.65275,0.25,0.0509,0.05],[63,186.5,0.70365,0.25,0.05095,0.05],[182,196.0,0.7546,0.25,0.0509,0.05],[266,191.3,0.8055,0.25,0.0509,0.05],[185,193.3,0.8564,0.25,0.05095,0.05],[99,191.8,0.90735,0.25,0.0509,0.05],[217,176.4,0.02305,0.3,0.0502,0.05],[124,189.8,0.07325,0.3,0.0502,0.05],[188,177.9,0.12345,0.3,0.0502,0.05],[149,181.4,0.17365,0.3,0.0502,0.05],[45,180.9,0.22385,0.3,0.0502,0.05],[128,176.1,0.27405,0.3,0.0502,0.05],[13,180.2,0.32425,0.3,0.05025,0.05],[289,172.7,0.3745,0.3,0.0502,0.05],[187,176.7,0.4247,0.3,0.0502,0.05],[286,178.4,0.4749,0.3,0.0502,0.05],[43,174.8,0.5251,0.3,0.0502,0.05],[291,176.0,0.5753,0.3,0.0502,0.05],[70,185.3,0.6255,0.3,0.05025,0.05],[300,185.0,0.67575,0.3,0.0502,0.05],[265,175.9,0.72595,0.3,0.0502,0.05],[258,172.6,0.77615,0.3,0.0502,0.05],[12,174.8,0.82635,0.3,0.0502,0.05],[284,173.9,0.87655,0.3,0.0502,0.05],[180,170.3,0.92675,0.3,0.0502,0.05],[260,167.2,0.0101,0.35,0.05155,0.05],[158,155.9,0.06165,0.35,0.0516,0.05],[252,169.2,0.11325,0.35,0.05155,0.05],[39,157.1,0.1648,0.35,0.05155,0.05],[257,171.2,0.21635,0.35,0.0516,0.05],[285,168.7,0.26795,0.35,0.05155,0.05],[51,167.7,0.3195,0.35,0.0516,0.05],[159,158.4,0.3711,0.35,0.05155,0.05],[49,158.2,0.42265,0.35,0.05155,0.05],[305,156.2,0.4742,0.35,0.0516,0.05],[157,159.3,0.5258,0.35,0.05155,0.05],[304,158.7,0.57735,0.35,0.05155,0.05],[111,161.0,0.6289,0.35,0.0516,0.05],[47,155.9,0.6805,0.35,0.05155,0.05],[118,169.8,0.73205,0.35,0.0516,0.05],[110,162.2,0.78365,0.35,0.05155,0.05],[72,161.8,0.8352,0.35,0.05155,0.05],[131,169.5,0.88675,0.35,0.0516,0.05],[109,163.7,0.93835,0.35,0.05155,0.05],[56,149.3,0.0025,0.4,0.04975,0.05],[308,145.8,0.05225,0.4,0.04975,0.05],[126,140.0,0.102,0.4,0.04975,0.05],[160,137.6,0.15175,0.4,0.04975,0.05],[302,149.5,0.2015,0.4,0.04975,0.05],[164,139.0,0.25125,0.4,0.04975,0.05],[310,138.5,0.301,0.4,0.04975,0.05],[268,137.9,0.35075,0.4,0.04975,0.05],[309,139.5,0.4005,0.4,0.04975,0.05],[221,143.7,0.45025,0.4,0.04975,0.05],[209,149.0,0.5,0.4,0.04975,0.05],[216,148.7,0.54975,0.4,0.04975,0.05],[203,137.2,0.5995,0.4,0.04975,0.05],[55,144.0,0.64925,0.4,0.04975,0.05],[251,142.9,0.699,0.4,0.04975,0.05],[205,146.4,0.74875,0.4,0.04975,0.05],[167,152.9,0.7985,0.4,0.04975,0.05],[52,137.7,0.84825,0.4,0.04975,0.05],[54,138.0,0.898,0.4,0.04975,0.05],[269,137.1,0.94775,0.4,0.04975,0.05],[219,126.9,0.0,0.45,0.05,0.05],[307,133.0,0.05,0.45,0.05,0.05],[93,133.5,0.1,0.45,0.05,0.05],[297,134.2,0.15,0.45,0.05,0.05],[218,134.3,0.2,0.45,0.05,0.05],[204,127.5,0.25,0.45,0.05,0.05],[66,122.6,0.3,0.45,0.05,0.05],[299,123.8,0.35,0.45,0.05,0.05],[165,122.5,0.4,0.45,0.05,0.05],[211,125.4,0.45,0.45,0.05,0.05],[311,124.3,0.5,0.45,0.05,0.05],[50,128.7,0.55,0.45,0.05,0.05],[283,123.5,0.6,0.45,0.05,0.05],[298,132.2,0.65,0.45,0.05,0.05],[210,131.1,0.7,0.45,0.05,0.05],[48,136.9,0.75,0.45,0.05,0.05],[270,130.8,0.8,0.45,0.05,0.05],[82,132.3,0.85,0.45,0.05,0.05],[65,122.7,0.9,0.45,0.05,0.05],[179,126.3,0.95,0.45,0.05,0.05],[313,117.1,0.0,0.5,0.05,0.05],[290,111.5,0.05,0.5,0.05,0.05],[312,119.7,0.1,0.5,0.05,0.05],[67,120.2,0.15,0.5,0.05,0.05],[3,105.8,0.2,0.5,0.05,0.05],[38,114.0,0.25,0.5,0.05,0.05],[22,109.6,0.3,0.5,0.05,0.05],[166,112.9,0.35,0.5,0.05,0.05],[4,111.1,0.4,0.5,0.05,0.05],[53,117.6,0.45,0.5,0.05,0.05],[96,122.5,0.5,0.5,0.05,0.05],[81,108.5,0.55,0.5,0.05,0.05],[294,118.2,0.6,0.5,0.05,0.05],[46,118.6,0.65,0.5,0.05,0.05],[58,116.7,0.7,0.5,0.05,0.05],[220,113.8,0.75,0.5,0.05,0.05],[95,119.2,0.8,0.5,0.05,0.05],[259,108.0,0.85,0.5,0.05,0.05],[162,108.4,0.9,0.5,0.05,0.05],[161,115.2,0.95,0.5,0.05,0.05],[68,105.6,0.0025,0.55,0.04975,0.05],[59,102.2,0.05225,0.55,0.04975,0.05],[57,105.4,0.102,0.55,0.04975,0.05],[21,101.6,0.15175,0.55,0.04975,0.05],[215,92.0,0.2015,0.55,0.04975,0.05],[5,109.2,0.25125,0.55,0.04975,0.05],[24,105.2,0.301,0.55,0.04975,0.05],[288,98.9,0.35075,0.55,0.04975,0.05],[213,100.7,0.4005,0.55,0.04975,0.05],[80,97.3,0.45025,0.55,0.04975,0.05],[125,105.8,0.5,0.55,0.04975,0.05],[2,102.6,0.54975,0.55,0.04975,0.05],[60,99.6,0.5995,0.55,0.04975,0.05],[6,98.0,0.64925,0.55,0.04975,0.05],[83,94.0,0.699,0.55,0.04975,0.05],[86,90.5,0.74875,0.55,0.04975,0.05],[84,102.2,0.7985,0.55,0.04975,0.05],[0,96.4,0.84825,0.55,0.04975,0.05],[1,103.8,0.898,0.55,0.04975,0.05],[75,91.3,0.94775,0.55,0.04975,0.05],[91,76.6,0.0101,0.6,0.05155,0.05],[233,75.9,0.06165,0.6,0.0516,0.05],[87,88.0,0.11325,0.6,0.05155,0.05],[29,82.1,0.1648,0.6,0.05155,0.05],[296,83.7,0.21635,0.6,0.0516,0.05],[85,88.8,0.26795,0.6,0.05155,0.05],[73,79.9,0.3195,0.6,0.0516,0.05],[7,86.6,0.3711,0.6,0.05155,0.05],[239,83.7,0.42265,0.6,0.05155,0.05],[98,78.5,0.4742,0.6,0.0516,0.05],[172,77.3,0.5258,0.6,0.05155,0.05],[88,88.7,0.57735,0.6,0.05155,0.05],[44,77.3,0.6289,0.6,0.0516,0.05],[30,77.8,0.6805,0.6,0.05155,0.05],[89,88.0,0.73205,0.6,0.0516,0.05],[28,82.7,0.78365,0.6,0.05155,0.05],[287,77.6,0.8352,0.6,0.05155,0.05],[8,82.7,0.88675,0.6,0.0516,0.05],[97,77.4,0.93835,0.6,0.05155,0.05],[263,67.2,0.02305,0.65,0.0502,0.05],[232,70.9,0.07325,0.65,0.0502,0.05],[77,68.5,0.12345,0.65,0.0502,0.05],[238,65.1,0.17365,0.65,0.0502,0.05],[34,72.7,0.22385,0.65,0.0502,0.05],[78,64.1,0.27405,0.65,0.0502,0.05],[79,62.0,0.32425,0.65,0.05025,0.05],[262,66.0,0.3745,0.65,0.0502,0.05],[253,72.9,0.4247,0.65,0.0502,0.05],[20,71.1,0.4749,0.65,0.0502,0.05],[18,63.4,0.5251,0.65,0.0502,0.05],[112,75.3,0.5753,0.65,0.0502,0.05],[214,70.8,0.6255,0.65,0.05025,0.05],[228,73.4,0.67575,0.65,0.0502,0.05],[293,62.8,0.72595,0.65,0.0502,0.05],[295,69.9,0.77615,0.65,0.0502,0.05],[105,68.5,0.82635,0.65,0.0502,0.05],[92,72.3,0.87655,0.65,0.0502,0.05],[169,67.6,0.92675,0.65,0.0502,0.05],[171,56.7,0.04175,0.7,0.0509,0.05],[236,49.0,0.09265,0.7,0.05095,0.05],[235,54.5,0.1436,0.7,0.0509,0.05],[40,58.8,0.1945,0.7,0.0509,0.05],[74,52.9,0.2454,0.7,0.05095,0.05],[36,54.4,0.29635,0.7,0.0509,0.05],[241,57.4,0.34725,0.7,0.0509,0.05],[37,57.9,0.39815,0.7,0.05095,0.05],[306,54.1,0.4491,0.7,0.0509,0.05],[170,59.2,0.5,0.7,0.0509,0.05],[231,56.9,0.5509,0.7,0.05095,0.05],[76,58.9,0.60185,0.7,0.0509,0.05],[212,53.7,0.65275,0.7,0.0509,0.05],[224,52.6,0.70365,0.7,0.05095,0.05],[314,59.8,0.7546,0.7,0.0509,0.05],[23,54.0,0.8055,0.7,0.0509,0.05],[168,59.6,0.8564,0.7,0.05095,0.05],[237,52.0,0.90735,0.7,0.0509,0.05],[230,41.5,0.067,0.75,0.05095,0.05],[11,39.9,0.11795,0.75,0.0509,0.05],[234,45.5,0.16885,0.75,0.05095,0.05],[273,38.2,0.2198,0.75,0.05095,0.05],[254,47.2,0.27075,0.75,0.05095,0.05],[104,41.5,0.3217,0.75,0.05095,0.05],[274,37.5,0.37265,0.75,0.05095,0.05],[173,38.8,0.4236,0.75,0.05095,0.05],[19,44.6,0.47455,0.75,0.0509,0.05],[10,43.4,0.52545,0.75,0.05095,0.05],[113,37.3,0.5764,0.75,0.05095,0.05],[255,41.1,0.62735,0.75,0.05095,0.05],[106,44.2,0.6783,0.75,0.05095,0.05],[279,40.3,0.72925,0.75,0.05095,0.05],[292,48.1,0.7802,0.75,0.05095,0.05],[35,40.6,0.83115,0.75,0.0509,0.05],[9,43.3,0.88205,0.75,0.05095,0.05],[244,23.7,0.1,0.8,0.05335,0.05],[282,30.3,0.15335,0.8,0.0533,0.05],[242,23.8,0.20665,0.8,0.05335,0.05],[277,28.2,0.26,0.8,0.05335,0.05],[197,26.6,0.31335,0.8,0.0533,0.05],[142,34.6,0.36665,0.8,0.05335,0.05],[280,35.3,0.42,0.8,0.05335,0.05],[275,28.1,0.47335,0.8,0.0533,0.05],[222,17.9,0.52665,0.8,0.05335,0.05],[276,27.2,0.58,0.8,0.05335,0.05],[245,23.9,0.63335,0.8,0.0533,0.05],[271,33.0,0.68665,0.8,0.05335,0.05],[243,25.9,0.74,0.8,0.05335,0.05],[138,33.6,0.79335,0.8,0.0533,0.05],[278,23.9,0.84665,0.8,0.05335,0.05],[250,17.5,0.14295,0.85,0.0549,0.05],[249,22.3,0.19785,0.85,0.05495,0.05],[246,17.3,0.2528,0.85,0.05495,0.05],[174,22.2,0.30775,0.85,0.0549,0.05],[256,17.7,0.36265,0.85,0.05495,0.05],[272,21.6,0.4176,0.85,0.05495,0.05],[229,17.4,0.47255,0.85,0.0549,0.05],[247,19.3,0.52745,0.85,0.05495,0.05],[107,19.4,0.5824,0.85,0.05495,0.05],[154,19.4,0.63735,0.85,0.0549,0.05],[303,17.8,0.69225,0.85,0.05495,0.05],[281,20.7,0.7472,0.85,0.05495,0.05],[248,21.0,0.80215,0.85,0.0549,0.05],[177,13.7,0.2,0.9,0.06,0.05],[175,14.3,0.26,0.9,0.06,0.05],[225,11.5,0.32,0.9,0.06,0.05],[198,13.0,0.38,0.9,0.06,0.05],[176,13.8,0.44,0.9,0.06,0.05],[223,10.7,0.5,0.9,0.06,0.05],[108,14.3,0.56,0.9,0.06,0.05],[261,8.9,0.62,0.9,0.06,0.05],[199,14.9,0.68,0.9,0.06,0.05],[200,12.4,0.74,0.9,0.06,0.05],[227,0.4,0.28205,0.95,0.07265,0.05],[156,6.3,0.3547,0.95,0.07265,0.05],[155,6.3,0.42735,0.95,0.07265,0.05],[226,1.0,0.5,0.95,0.07265,0.05],[240,12.8,0.57265,0.95,0.07265,0.05],[153,8.8,0.6453,0.95,0.07265,0.05]];
+// tiles end
+// pool start (written by render.py)
+const POOL = {"why": {"usable": 2456, "vignette": 569, "slate": 119, "border": 90, "blank": 1}, "tones": [103, 70, 94, 102, 97, 170, 248, 410, 394, 338, 402, 28]};
+// pool end
+// lines start (written by render.py)
+const LINES = {"lengths": [14, 14, 13, 12], "luck": {"2": 265, "1": 727, "3": 7, "4": 1}, "photos": 243, "views": 14964};
+// lines end
+</script>
+<script>
+{
+const $=i=>document.getElementById(i), num=n=>n.toLocaleString('en-US'), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Opening animation: each photo has a place in each of the stages, and slides between them.
+const stages=[['Film order','315 cropped photos in order of their IDs, which is roughly the order they were flown.'],
+ ['Brightness','Each photo gets one number, the average of its pixels from 0 to 255. Then they are sorted, brightest first.'],
+ ['Rows','The sorted photos are dealt into 20 rows. Rows are longer toward the middle, as a circle is wider there.'],
+ ['Mix','Each row is shuffled, so the circle doesn’t get darker from left to right.'],
+ ['Trim','A true circle cuts off the outer photos. This is the first print, 3 feet across at 300 dpi.']];
+const n=TILES.length, col=Math.ceil(Math.sqrt(n*1.4)), tall=Math.ceil(n/col), cell=1/col, offY=(1-tall*cell)/2;
+const grid=k=>[k%col*cell, offY+Math.floor(k/col)*cell, cell, cell];
+const rank=TILES.map((t,k)=>k).sort((a,b)=>TILES[b][1]-TILES[a][1]), ranked=[]; rank.forEach((k,r)=>ranked[k]=r);
+const lines=[...new Set(TILES.map(t=>t[3]))].map(y=>TILES.map((t,k)=>k).filter(k=>TILES[k][3]===y));
+const sorted=[]; for(const l of lines)[...l].sort((a,b)=>TILES[b][1]-TILES[a][1]).forEach((k,i)=>sorted[k]=TILES[l[i]].slice(2));
+const spots=TILES.map((t,k)=>[grid(t[0]),grid(ranked[k]),sorted[k],t.slice(2),t.slice(2)]);
+const disc=$('disc'), ctx=disc.getContext('2d'), atlas=new Image(); let at=4, run=0;
+const ease=t=>t*t*(3-2*t), clamp=t=>Math.max(0,Math.min(1,t));
+function draw(){
+  const s=disc.width, a=Math.min(3,Math.floor(at)), t=at-a;
+  ctx.clearRect(0,0,s,s); // photos overlap by a pixel, or rounding leaves hairlines between them
+  for(let k=0;k<n;k++){
+    const u=ease(clamp(t*1.5-.5*ranked[k]/n)), p=spots[k][a], q=spots[k][a+1], [x,y,w,h]=p.map((v,i)=>(v+(q[i]-v)*u)*s);
+    const x0=Math.round(x), y0=Math.round(y), W=Math.round(x+w)-x0+1, H=Math.round(y+h)-y0+1, c=TILES[k][0], z=CELL*Math.min(1,H/W), v=CELL*Math.min(1,W/H);
+    ctx.drawImage(atlas, c%ACROSS*CELL+(CELL-v)/2, Math.floor(c/ACROSS)*CELL+(CELL-z)/2, v, z, x0, y0, W, H);
+  }
+  if(a===3){ctx.globalCompositeOperation='destination-in';ctx.beginPath();ctx.arc(s/2,s/2,s*(.5+.21*(1-ease(t))),0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
+}
+function say(){const k=Math.round(at);$('says').textContent!==stages[k][1]&&($('says').textContent=stages[k][1]);
+  document.querySelectorAll('#stages [data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k));$('scrub').value=at}
+function set(v){at=v;draw();say()}
+function stop(){cancelAnimationFrame(run);run=0;$('play').textContent='Play'}
+function go(to,hold){ // slide to a stage; with hold, pause at each one on the way
+  stop();if(still){set(to);return}
+  let last=performance.now(), wait=hold?700:0; $('play').textContent=hold?'Stop':'Play';
+  const step=now=>{let d=Math.min(50,now-last);last=now;
+    if(wait>0)wait-=d;else{const dir=Math.sign(to-at),next=at+dir*d/(hold?1500:900/Math.max(1,Math.abs(to-at)));
+      if(hold&&Math.floor(next)>Math.floor(at)&&next<to){set(Math.floor(next));wait=1700}
+      else if((to-next)*dir<=0){set(to);stop();return}else set(next)}
+    run=requestAnimationFrame(step)};run=requestAnimationFrame(step)}
+$('stages').innerHTML='<button class="main" id="play">Play</button>'+stages.map((s,k)=>`<button data-k="${k}" aria-pressed="false">${s[0]}</button>`).join('');
+$('stages').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k)go(+b.dataset.k);else if(run)stop();else{set(0);go(4,true)}};
+$('scrub').oninput=e=>{stop();set(+e.target.value)};
+const fit=new ResizeObserver(()=>{const w=Math.round(disc.clientWidth*Math.min(2,devicePixelRatio||1));if(w&&w!==disc.width){disc.width=disc.height=w;if(atlas.complete)draw()}});
+fit.observe(disc);
+atlas.onload=()=>{set(at);if(!still&&at===4&&!window.claude?.hot?.data){set(0);go(4,true)}};
+
+// Print size
+function size(){const i=+$('inches').value,d=+$('dpi').value,rows=Math.max(1,Math.round(i*d/540)),c=Math.round(Math.PI/4*rows**2);
+  $('inches-o').textContent=i+' in';$('dpi-o').textContent=d+' dpi';$('count').textContent=num(c);
+  $('counts').textContent=`photos in ${rows} rows, each photo ${Math.round(i*d/rows)} pixels tall. The search aims for ${num(2*c)} to choose from.`}
+$('inches').oninput=$('dpi').oninput=size;size();
+
+// Archive pages, drawn the way random_frames does
+let pages=[];
+function show(k){document.querySelectorAll('#archive button').forEach((b,i)=>b.setAttribute('aria-pressed',i===k));$('which').textContent=`Page ${num(pages[k])} is open`;
+  const from=Math.floor(Math.random()*100), kind=Array.from({length:100},(_,i)=>{const j=(i+from)%100;return j<34?'L':j<67?'R':j>97?'VX':'V'});
+  const ok=kind.map((v,i)=>v==='V'?i:-1).filter(i=>i>=0), got=new Set([0,1,2].map(j=>ok[Math.floor((j+Math.random())*ok.length/3)]));
+  $('page').innerHTML=kind.map((v,i)=>`<span class="${got.has(i)?'yes':v==='V'?'':'no'}">${v}</span>`).join('')}
+function sample(){pages=Array.from({length:10},(_,i)=>1+Math.floor((i+Math.random())*3725/10));
+  document.querySelectorAll('#archive button').forEach(b=>b.remove());
+  $('archive').insertAdjacentHTML('beforeend',pages.map((p,k)=>`<button data-k="${k}" style="left:${p/37.25}%" aria-label="Open page ${p}"></button>`).join(''));show(4)}
+$('archive').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.k)};$('again').onclick=sample;sample();
+
+// What the checks threw out, and tones
+const names={usable:'usable',vignette:'vignette',slate:'slate',border:'border',blank:'blank'}, why=Object.keys(names).filter(k=>POOL.why[k]);
+$('why').innerHTML=why.map(k=>`<i style="flex:${POOL.why[k]}"></i>`).join('');
+$('whys').innerHTML=why.map(k=>`<span><b>${num(POOL.why[k])}</b> ${names[k]}</span>`).join('');
+const top=Math.max(...POOL.tones);
+$('tones').innerHTML=POOL.tones.map((v,k)=>{const g=Math.round((k+.5)*256/12);return `<div>${v}<i style="height:${v/top*84}%;background:rgb(${g},${g},${g})"></i></div>`}).join('');
+$('rows').innerHTML=lines.map(l=>{const v=l.reduce((s,k)=>s+TILES[k][1],0)/l.length,g=Math.round(v);return `<div><i style="width:${v/255*88}%;background:rgb(${g},${g},${g})"></i>${g}</div>`}).join('');
+
+// Lines down the circle, against luck
+const luck=Object.entries(LINES.luck).map(([k,v])=>[+k,v]), tries=luck.reduce((s,[,v])=>s+v,0), most=Math.max(...luck.map(l=>l[0])), mean=luck.reduce((s,[k,v])=>s+k*v,0)/tries;
+$('long').innerHTML=[...LINES.lengths.map((v,k)=>[`Line ${k+1}`,v,1]),['Best by luck',most],['Average by luck',mean]].map(([a,v,o])=>`<div><span>${a}</span><i style="width:calc((100% - 180px)*${v/Math.max(...LINES.lengths)})${o?';background:#ff5a1f':''}"></i><b>${Number.isInteger(v)?v:v.toFixed(1)}</b></div>`).join('');
+$('luck').textContent=`Measured in the finished picture. Luck is ${num(tries)} tries at placing photos of the right brightness at random, from ${num(LINES.photos)} photos with a usable line.`;
+
+// GIFs can't pause by themselves, so swap in a still
+const gifs=[...document.querySelectorAll('[data-gif]')];
+function pause(on){gifs.forEach(i=>i.src=i.dataset.gif+(on?'.jpg':'.gif'));$('pause').setAttribute('aria-pressed',on);$('pause').textContent=on?'Play GIFs':'Pause GIFs'}
+$('pause').onclick=()=>pause($('pause').getAttribute('aria-pressed')!=='true');if(still)pause(true);
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const c=$(b.dataset.copy);try{await navigator.clipboard.writeText(c.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(c);b.textContent='Selected'}});
+
+// Keep the sliders where they were when the page updates
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({at,i:$('inches').value,d:$('dpi').value}));
+const back=d=>{if(d?.i){$('inches').value=d.i;$('dpi').value=d.d;at=d.at;size()}};hot?.ready?hot.ready(back):back(hot?.data);
+atlas.src='atlas.jpg';
+}
+</script></body></html>

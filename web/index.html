@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Antarctic circle masks</title>
+<meta name="claude:search" content="An interactive mask studio for a circular mosaic of 100 black-and-white Antarctic aerial photos. Pick rings, rays, dots or bands, move sliders for centre size, count, taper and thickness, drag the mask around the picture, and save the result as an image. White canvas beside a black control panel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--paper:#fff;--ink:#0a0a0a;--line:#3a3a3a;--dim:#b4b4b4;--hot:#ff5a1f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:#fff;font:400 16px/1.4 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif}
+button{font:inherit;font-weight:500;color:#fff;background:none;border:1px solid var(--line);border-radius:3px;min-height:44px;padding:0 12px;cursor:pointer}
+button:hover{border-color:#fff}
+button[aria-pressed=true]{background:#fff;color:#0a0a0a;border-color:#fff}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,32vw,370px);height:100%}
+.stage{background:var(--paper);display:grid;place-items:center;overflow:hidden;position:relative}
+canvas{display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.stage p{position:absolute;left:16px;bottom:10px;margin:0;color:#555;font-size:14px}
+aside{overflow-y:auto;padding:20px 20px 28px}
+h1{font-size:26px;font-weight:600;line-height:1.05;margin:0 0 16px}
+h2{font-size:16px;font-weight:600;margin:22px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid button{padding:0 4px}
+.row{display:grid;grid-template-columns:1fr auto;align-items:baseline}
+.row output{font-variant-numeric:tabular-nums;color:var(--dim)}
+.row input{grid-column:1/-1;width:100%;height:32px;margin:0;background:none;accent-color:var(--hot);cursor:pointer}
+.row[hidden]{display:none}
+#save{background:var(--hot);border-color:var(--hot);color:#0a0a0a;font-weight:600;width:100%}
+#msg{min-height:1.4em;margin:8px 0 0;color:var(--dim);font-size:15px}
+@media(max-width:620px){
+ html,body{height:auto}
+ main{grid-template-columns:minmax(0,1fr);height:auto}
+ .stage{position:sticky;top:0;z-index:1;height:min(100vw,52vh)}
+ .stage p{display:none}
+ aside{overflow:visible}
+}
+</style>
+<main>
+  <section class="stage" id="stage">
+    <canvas id="cv" role="img" aria-label="Circular mosaic of Antarctic aerial photos with the current mask over it"></canvas>
+    <p>Drag to move the mask. Double-click to center it.</p>
+  </section>
+  <aside>
+    <h1>Mask the circle</h1>
+    <div class="grid" id="kinds" role="group" aria-label="Mask pattern"></div>
+    <h2>Starting points</h2>
+    <div class="grid three" id="presets"></div>
+    <h2>Adjust</h2>
+    <div id="sliders"></div>
+    <h2>Mask color</h2>
+    <div class="grid three">
+      <button id="white">White</button><button id="black">Black</button><button id="invert">Invert</button>
+    </div>
+    <h2>Keep it</h2>
+    <div class="grid three" style="margin-bottom:6px">
+      <button id="undo">Undo</button><button id="random">Surprise me</button><button id="copy">Copy settings</button>
+    </div>
+    <div id="saver" hidden>
+      <button id="save">Save print file</button>
+    </div>
+    <p id="msg" role="status"></p>
+  </aside>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+
+// ---- settings -------------------------------------------------------------
+// Lengths are shares of the photo circle's radius.
+const KINDS = {rings: 'Rings', rays: 'Rays', dots: 'Dots', bands: 'Bands'};
+const pct = v => Math.round(v * 100) + '%', num = v => String(Math.round(v));
+const SLIDERS = [
+  // key, label, min, max, step, display, patterns it applies to
+  ['center', 'Center size', 0, .9, .005, pct],
+  ['count', 'Count', 1, 60, 1, num],
+  ['taper', 'Thinning toward the edge', 1, 30, .1, v => v.toFixed(1) + '×', 'rings dots bands'],
+  ['near', 'Thickness near center', .02, .98, .01, pct],
+  ['far', 'Thickness at edge', .02, .98, .01, pct],
+  ['reach', 'How far it reaches', .2, 2, .01, pct],
+  ['twist', 'Twist', -2, 2, .01, v => v.toFixed(2) + ' turns', 'rays dots'],
+  ['angle', 'Angle', 0, 180, 1, v => Math.round(v) + '°', 'rays bands'],
+  ['x', 'Move sideways', -1, 1, .005, pct],
+  ['y', 'Move up or down', -1, 1, .005, pct],
+  ['strength', 'Mask strength', 0, 1, .01, pct],
+];
+const BASE = {kind: 'rings', center: .3, count: 14, taper: 6, near: .5, far: .5, reach: 1,
+  twist: 0, angle: 0, x: 0, y: 0, strength: 1, color: 'white', invert: false};
+const PRESETS = {
+  'Ripples': {},
+  'Fine lens': {center: .2, count: 34, taper: 7, near: .5, far: .45},
+  'Fade out': {center: .34, count: 22, taper: 3, near: .85, far: .08},
+  'Eclipse': {center: .62, count: 9, taper: 5, near: .4, far: .3},
+  'Low sun': {center: .2, count: 26, taper: 5, near: .5, far: .4, reach: 1.75, y: .62},
+  'Sunburst': {kind: 'rays', center: .22, count: 36, near: .5, far: .3},
+  'Whirl': {kind: 'rays', center: .12, count: 9, near: .45, far: .4, twist: .66, reach: 1.1},
+  'Halftone': {kind: 'dots', center: .24, count: 16, taper: 4, near: .8, far: .6},
+  'Horizon': {kind: 'bands', center: .1, count: 14, taper: 6, near: .5, far: .5},
+};
+const clean = o => {  // accept only known keys with sensible values
+  const s = {...BASE};
+  if (o && KINDS[o.kind]) s.kind = o.kind;
+  for (const [k, , lo, hi] of SLIDERS) if (Number.isFinite(o?.[k])) s[k] = Math.min(hi, Math.max(lo, o[k]));
+  if (o?.color === 'black') s.color = 'black';
+  s.invert = o?.invert === true;
+  return s;
+};
+let S = clean({}), past = [];
+
+// ---- mask shapes ----------------------------------------------------------
+// src/antarctica/mask.py is a port of steps() and shape(). Change one, change both.
+// Splits center..reach into `count` steps. Each step is a gap, then a shape;
+// step size shrinks evenly so the first is `taper` times as big as the last.
+function steps(s) {
+  const n = s.count, q = n > 1 ? s.taper ** (-1 / (n - 1)) : 1;
+  const share = i => s.near + (s.far - s.near) * (n > 1 ? i / (n - 1) : 0);
+  const size = [...Array(n)].map((_, i) => q ** i);
+  const tail = (1 - share(n - 1)) * size[n - 1];  // photo shows at the rim
+  const k = Math.max(0, s.reach - s.center) / (size.reduce((a, b) => a + b, 0) + tail);
+  let r = s.center;
+  return size.map((z, i) => {
+    const w = z * k, a = r + w * (1 - share(i));
+    r += w;
+    return {a, b: r, w, share: share(i)};
+  });
+}
+function shape(c, s, R) {  // adds the mask to the current path, around 0,0
+  const T = Math.PI * 2, C = s.center * R;
+  const ring = (a, b) => { c.moveTo(b, 0); c.arc(0, 0, b, 0, T); c.moveTo(a, 0); c.arc(0, 0, a, 0, T, true); };
+  const disc = (x, y, r) => { c.moveTo(x + r, y); c.arc(x, y, r, 0, T); };
+  if (s.kind !== 'bands' && C > 0) disc(0, 0, C);
+  if (s.kind === 'rings') for (const p of steps(s)) ring(p.a * R, p.b * R);
+  if (s.kind === 'dots') steps(s).forEach((p, i) => {
+    const mid = (p.b - p.w / 2) * R, m = Math.max(1, Math.floor(T * mid / (p.w * R)));
+    const turn = s.twist * T * (i + 1) / s.count + (i % 2) * Math.PI / m;
+    for (let j = 0; j < m; j++) {
+      const t = turn + T * j / m;
+      disc(Math.cos(t) * mid, Math.sin(t) * mid, p.w * R * p.share / 2);
+    }
+  });
+  if (s.kind === 'rays') {
+    const a = Math.max(0, s.center * .98), b = Math.max(s.reach, a), N = 2 + Math.ceil(Math.abs(s.twist) * 90);
+    const at = (r, t) => c.lineTo(Math.cos(t) * r * R, Math.sin(t) * r * R);
+    for (let i = 0; i < s.count; i++) {
+      const base = T * i / s.count + (s.angle - 90) * Math.PI / 180;
+      const side = d => k => {
+        const f = k / N;
+        at(a + (b - a) * f, base + s.twist * T * f + d * (s.near + (s.far - s.near) * f) * Math.PI / s.count);
+      };
+      const L = side(-1), Q = side(1);
+      const t0 = base - s.near * Math.PI / s.count;
+      c.moveTo(Math.cos(t0) * a * R, Math.sin(t0) * a * R);
+      for (let k = 1; k <= N; k++) L(k);
+      for (let k = N; k >= 0; k--) Q(k);
+      c.closePath();
+    }
+  }
+  if (s.kind === 'bands') {
+    c.rotate(s.angle * Math.PI / 180);
+    const W = 4 * R;
+    if (C > 0) c.rect(-W, -C, 2 * W, 2 * C);
+    for (const p of steps(s)) {
+      const h = (p.b - p.a) * R;
+      c.rect(-W, p.a * R, 2 * W, h);
+      c.rect(-W, -p.b * R, 2 * W, h);
+    }
+  }
+}
+
+// ---- drawing --------------------------------------------------------------
+const MARGIN = .08 / 1.16;                 // same white border as circle.py
+const layer = document.createElement('canvas');
+function paint(c, size, img, s) {
+  const m = size * MARGIN, D = size - 2 * m, R = D / 2, L = layer.getContext('2d');
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalAlpha = 1;
+  c.fillStyle = '#fff';
+  c.fillRect(0, 0, size, size);
+  if (img) c.drawImage(img, m, m, D, D);
+  layer.width = layer.height = size;       // also clears it
+  L.fillStyle = s.color === 'black' ? '#000' : '#fff';
+  if (s.invert) { L.fillRect(0, 0, size, size); L.globalCompositeOperation = 'destination-out'; }
+  L.translate(size / 2 + s.x * R, size / 2 + s.y * R);
+  L.beginPath();
+  shape(L, s, R);
+  L.fill();
+  c.save();                                // the mask stays inside the circle
+  c.beginPath();
+  c.arc(size / 2, size / 2, R + (s.color === 'white' ? 1 : 0), 0, Math.PI * 2);
+  c.clip();
+  c.globalAlpha = s.strength;
+  c.drawImage(layer, 0, 0);
+  c.restore();
+}
+const photo = new Image();
+let queued = 0;
+const draw = () => { queued ||= requestAnimationFrame(() => { queued = 0; paint(ctx, cv.width, photo.naturalWidth ? photo : null, S); }); };
+const fit = () => {
+  const b = $('stage').getBoundingClientRect(), side = Math.max(120, Math.floor(Math.min(b.width, b.height)));
+  cv.style.width = cv.style.height = side + 'px';
+  cv.width = cv.height = Math.min(2000, Math.round(side * (devicePixelRatio || 1)));
+  draw();
+};
+const ro = new ResizeObserver(fit);
+ro.observe($('stage'));
+photo.onload = draw;
+photo.onerror = () => say('The photo circle did not load. Reload the page to try again.');
+photo.src = 'disc.jpg';
+
+// ---- controls -------------------------------------------------------------
+const say = t => { $('msg').textContent = t; };
+$('kinds').innerHTML = Object.entries(KINDS).map(([k, l]) => `<button id="k-${k}" data-kind="${k}">${l}</button>`).join('');
+$('presets').innerHTML = Object.keys(PRESETS).map(k => `<button data-preset="${k}">${k}</button>`).join('');
+$('sliders').innerHTML = SLIDERS.map(([k, l, a, b, st]) =>
+  `<label class="row" id="r-${k}"><span>${l}</span><output id="o-${k}"></output><input type="range" id="s-${k}" min="${a}" max="${b}" step="${st}"></label>`).join('');
+
+function show() {
+  for (const [k, , , , , f, only] of SLIDERS) {
+    $('r-' + k).hidden = !!only && !only.split(' ').includes(S.kind);
+    $('s-' + k).value = S[k];
+    $('o-' + k).textContent = f(S[k]);
+  }
+  for (const k in KINDS) $('k-' + k).setAttribute('aria-pressed', S.kind === k);
+  $('white').setAttribute('aria-pressed', S.color === 'white');
+  $('black').setAttribute('aria-pressed', S.color === 'black');
+  $('invert').setAttribute('aria-pressed', S.invert);
+  $('undo').disabled = !past.length;
+  try { localStorage.setItem('mask', JSON.stringify(S)); } catch {}
+  draw();
+}
+const mark = () => { past.push({...S}); if (past.length > 100) past.shift(); };
+const set = o => { mark(); S = clean({...S, ...o}); say(''); show(); };
+
+$('kinds').onclick = e => { const k = e.target.dataset.kind; if (k && k !== S.kind) set({kind: k}); };
+$('presets').onclick = e => {
+  const p = PRESETS[e.target.dataset.preset];
+  if (p) set({...BASE, ...p, color: S.color, invert: S.invert});
+};
+let sliding = false;
+$('sliders').addEventListener('input', e => {
+  if (!sliding) { mark(); sliding = true; }
+  S[e.target.id.slice(2)] = +e.target.value;
+  show();
+});
+$('sliders').addEventListener('change', () => { sliding = false; });
+$('white').onclick = () => set({color: 'white'});
+$('black').onclick = () => set({color: 'black'});
+$('invert').onclick = () => set({invert: !S.invert});
+$('undo').onclick = () => { if (past.length) { S = past.pop(); say(''); show(); } };
+$('random').onclick = () => {
+  const r = (a, b) => a + Math.random() * (b - a), kinds = Object.keys(KINDS);
+  const kind = kinds[Math.floor(r(0, kinds.length))], off = Math.random() < .35;
+  set({kind, center: r(.05, .5), count: Math.round(r(6, 36)), taper: r(1.5, 12), near: r(.25, .8), far: r(.15, .65),
+    reach: off ? r(1.2, 1.8) : 1, twist: Math.random() < .5 ? 0 : r(-.8, .8), angle: Math.round(r(0, 180)),
+    x: off ? r(-.5, .5) : 0, y: off ? r(-.5, .5) : 0, strength: 1});
+};
+$('copy').onclick = async () => {
+  const t = JSON.stringify(S, (k, v) => typeof v === 'number' ? +v.toFixed(3) : v);
+  try { await navigator.clipboard.writeText(t); say('Settings copied. Paste them into the chat to have them rendered.'); }
+  catch { say(t); }
+};
+
+let grab = null;
+cv.onpointerdown = e => { grab = {px: e.clientX, py: e.clientY, x: S.x, y: S.y, moved: false}; cv.setPointerCapture(e.pointerId); };
+cv.onpointermove = e => {
+  if (!grab) return;
+  const R = cv.clientWidth * (1 - 2 * MARGIN) / 2, dx = (e.clientX - grab.px) / R, dy = (e.clientY - grab.py) / R;
+  if (!grab.moved && Math.hypot(dx, dy) < .01) return;
+  if (!grab.moved) { mark(); grab.moved = true; }
+  S.x = Math.max(-1, Math.min(1, grab.x + dx));
+  S.y = Math.max(-1, Math.min(1, grab.y + dy));
+  show();
+};
+cv.onpointerup = cv.onpointercancel = () => { grab = null; };
+cv.ondblclick = () => set({x: 0, y: 0});
+
+// ---- saving ---------------------------------------------------------------
+const tick = () => new Promise(r => setTimeout(r, 30));
+(async () => {
+  // On claude.ai the host saves files; opened locally, the browser does.
+  const downloads = window.claude?.use ? await window.claude.use('downloads') : {save: async ({filename, data}) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(data);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }};
+  if (!downloads) return;
+  $('saver').hidden = false;
+  $('save').onclick = async () => {
+    $('save').disabled = true;
+    const s = {...S};
+    try {
+      say('Loading the full-size photos…');
+      const big = new Image();
+      big.src = 'disc-full.jpg';
+      await big.decode();
+      say('Drawing the mask at print size…');
+      await tick();
+      const out = document.createElement('canvas');
+      const size = Math.round(big.naturalWidth * 1.16);
+      out.width = out.height = size;
+      paint(out.getContext('2d'), size, big, s);
+      layer.width = layer.height = 1;
+      const blob = await new Promise(r => out.toBlob(r, 'image/jpeg', .95));
+      out.width = out.height = 1;
+      if (!blob) throw new Error('too large for this browser');
+      await downloads.save({filename: `antarctic_circle_${s.kind}.jpg`, data: blob});
+      say('Saved.');
+    } catch (err) {
+      say('Not saved. If you did not cancel it, use Copy settings and ask Claude to render the file.');
+    }
+    $('save').disabled = false;
+    draw();
+  };
+})();
+
+// ---- start ----------------------------------------------------------------
+const hot = window.claude?.hot;
+const start = d => {
+  let kept = null;
+  try { kept = JSON.parse(localStorage.getItem('mask')); } catch {}
+  S = clean(d?.S ?? kept ?? {});
+  past = Array.isArray(d?.past) ? d.past.map(clean) : [];
+  show();
+};
+hot?.snapshot?.(() => ({S, past}));
+show();
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
