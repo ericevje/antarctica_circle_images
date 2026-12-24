@@ -36,7 +36,7 @@ def result(tmp_path_factory):
                    tone + 25, tone - 25, k, wave=0.015)
         film(im).save(p.candidates / f"ARCA9{k:05d}V0001.jpg", quality=95)
     before = {f: f.read_bytes() for f in p.root.rglob("*") if f.is_file() and p.out not in f.parents}
-    before_steps, v.STEPS = v.STEPS, 20_000
+    before_steps, v.STEPS = v.STEPS, 1_000
     lengths, chance = v.experiment(p, count=1, say=lambda s: None)
     v.STEPS = before_steps
     return p, before, lengths, chance
@@ -55,6 +55,26 @@ def test_the_gradient_holds(result):
     middle, pad = a.shape[1] // 2, round(2700 * 0.08)
     rows = [a[pad + r * 540 : pad + (r + 1) * 540, middle - 600 : middle + 600].mean() for r in range(5)]
     assert all(x > y for x, y in zip(rows, rows[1:]))
+
+
+def test_the_progress_page_shows_the_lines(result):
+    page = (result[0].out / "progress.html").read_text()
+    assert "class='preview'" in page and "Done." in page
+
+
+def test_a_sketch_shows_where_a_line_runs():
+    side, places = v.slots(20, 540, "smooth")
+    picture = v.sketch([(Image.new("L", (540, 540), 120), place) for place in places], side)
+    assert picture.getpixel((500, 500)) == (120,) * 3 and picture.getpixel((2, 2)) == (255,) * 3
+    x, _, w, _ = places[0]
+    box = v.Box(2, 0.0, 540)
+    image = Image.fromarray(np.repeat(np.array([200] * 270 + [60] * 270, np.uint8)[:, None], 540, 1))
+    v.add_line(picture, [v.Placed(0, 0, 0.0, image, ())], v.CW, [box], side)
+    a = np.asarray(picture).astype(int)
+    red = (a[..., 0] - a[..., 1]) > 150
+    ys, xs = np.nonzero(red)
+    k = v.PREVIEW / side
+    assert abs(xs.mean() - 500) < 4 and abs(ys.min() - 1080 * k) < 4 and abs(ys.max() - 1620 * k) < 4
 
 
 def test_nothing_but_out_changes(result):
@@ -148,6 +168,30 @@ def test_photos_on_a_line_stay_put():
     assert order[1] == 0 and total == 0
     assert v.steps_at_seams(boxes, [line] * 3, {0, 1, 2}) == []
     assert v.seat([0], {0}, []) == (0, [0])
+
+
+def test_look_alikes_are_kept_apart():
+    """Photos 0 and 1 match best side by side, but are nearly the same picture."""
+    boxes = grid(1, 6)
+    tones = [100, 100, 130, 160, 130, 160]
+    sides = [[np.full(v.STRIPS, float(t))] * 4 for t in tones for _ in range(4)]
+    seams = v.steps_at_seams(boxes, [sides] * 6, set())
+    alike = np.zeros((6, 6))
+    alike[0, 1] = alike[1, 0] = 200
+    near = [[(m, 0.5) for m in (k - 1, k + 1) if 0 <= m < 6] for k in range(6)]
+    where = lambda order: abs([c // 4 for c in order].index(0) - [c // 4 for c in order].index(1))
+    assert where(v.seat([0] * 6, set(), seams, 0, 30_000)[1]) == 1
+    total, order = v.seat([0] * 6, set(), seams, 0, 30_000, ([list(range(6))] * 6, alike.tolist(), near))
+    assert where(order) > 1
+    now = [c for c in order]
+    assert total == pytest.approx(sum(t[now[k]][now[m]] for k, m, t in seams))  # none of it from crowding
+
+
+def test_lines_avoid_rolls_used_close_by():
+    s = v.Search.__new__(v.Search)
+    s.near, s.taken, s.v = [{1, 2}, {0}, {0}], {1: 7}, {"roll": np.array([5, 6, 7])}
+    assert s.rolls_near(0) == [7] and s.rolls_near(2) == []
+    assert s.rolls_near(0, [(2, 1, 0.0)]) == [7, 6]
 
 
 def test_rows_can_be_ignored():

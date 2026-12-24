@@ -15,7 +15,7 @@ from .build import crops, interest, looks, read_layout, write_layout
 from .checks import problem
 from .crop import brightness, crop_frame, load_grey, texture
 from .interest import look as look_at, rate
-from .pool import Measured, read_pool, write_pool
+from .pool import Measured, is_plain, read_pool, write_pool
 from .project import read_frames, write_frames
 
 NO_ANSWER = "The USGS archive did not answer"
@@ -88,7 +88,7 @@ def find(project, ids, options=4, tolerance=10, pages=8, per_page=12,
 
     def offer(m):
         """Give a measured frame to whichever short target it suits best."""
-        if m.problem or m.frame.entity_id in offered:
+        if m.problem or is_plain(m) or m.frame.entity_id in offered:
             return
         close = [i for i in short() if abs(m.brightness - targets[i]) <= tolerance]
         if close:
@@ -117,7 +117,7 @@ def find(project, ids, options=4, tolerance=10, pages=8, per_page=12,
         while progress and short() and not stop():
             progress = False
             for i in short():
-                near = [m for key, m in pool.items() if key not in tried and not m.problem
+                near = [m for key, m in pool.items() if key not in tried and not m.problem and not is_plain(m)
                         and abs(m.brightness - targets[i]) <= tolerance]
                 if near and not stop():
                     best = min(near, key=lambda m: fit(i, m))

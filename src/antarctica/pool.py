@@ -11,6 +11,8 @@ from .interest import Look
 from .project import COLUMNS, ENTITY_ID, Frame, is_photo, replacing
 
 EXTRA = ["brightness", "texture", "problem", *Look._fields]
+PLAIN = 0.3  # outlines under this: by eye, about where cracks, ridges and rocks start to show
+DARK = 45  # darker photos may be plain, since open water looks right at the bottom
 
 
 @dataclass
@@ -20,6 +22,13 @@ class Measured:
     texture: float  # detail, from crop.texture; under about 7 looks blank
     problem: str = ""
     look: Look | None = None  # None until the full preview has been seen
+
+
+def is_plain(m):
+    """True for a photo with next to nothing in it, however it ranks for its brightness."""
+    if m.brightness < DARK:
+        return False
+    return m.look.outlines < PLAIN if m.look else m.texture < 7
 
 
 def read_pool(path):

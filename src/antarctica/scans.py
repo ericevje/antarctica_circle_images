@@ -25,8 +25,10 @@ ACCESS = "https://ers.cr.usgs.gov/profile/access"
 USERNAME, TOKEN = "USGS_USERNAME", "USGS_M2M_TOKEN"
 KEY_LIFE = 100 * 60  # seconds; USGS drops a login after two hours
 ROLL = "5e83d8bb390bb66d"  # the search filter for roll numbers
+ENTITY = "5e83d8bbe5974557"  # and the one for entity IDs
 VERTICAL = ("00032V", "00000V")  # the roll numbers of nearly all straight-down photos
 BATCH = 100  # photos to ask about at once
+FLIGHT = 500  # more than there are in one flight
 WAIT, WAITS = 10, 60  # seconds between checks on a scan being prepared, and how many
 KINDS = {b"II*\0": ".tif", b"MM\0*": ".tif", b"II+\0": ".tif", b"MM\0+": ".tif",
          b"\xff\xd8\xff": ".jpg"}
@@ -144,8 +146,8 @@ class Finder:
     def __init__(self, session):
         self.session, self.dataset, self.totals = session, dataset_name(session), None
 
-    def page(self, roll, start, count=BATCH):
-        only = {"filterType": "value", "filterId": ROLL, "value": roll, "operand": "="}
+    def page(self, roll, start, count=BATCH, field=ROLL, operand="="):
+        only = {"filterType": "value", "filterId": field, "value": roll, "operand": operand}
         return self.session.call("scene-search", datasetName=self.dataset, maxResults=count,
                                  startingNumber=start, metadataType="summary",
                                  sceneFilter={"metadataFilter": only}) or {}
@@ -159,11 +161,22 @@ class Finder:
         for _ in range(pages):
             roll, total = rng.choices(list(zip(VERTICAL, self.totals)), self.totals)[0]
             scenes = self.page(roll, 1 + int(rng.random() * max(1, total - BATCH))).get("results") or []
-            found = [f for f in map(frame_from, scenes)
-                     if f and ee.is_vertical(f) and f.entity_id not in skip]
+            found = self.fresh(scenes, skip)
             n = min(per_page, len(found))
             for k in range(n):
                 yield found[int((k + rng.random()) * len(found) / n)]
+
+
+    def fresh(self, scenes, skip):
+        return [f for f in map(frame_from, scenes)
+                if f and ee.is_vertical(f) and f.entity_id not in skip]
+
+    def near(self, frame, count, skip, rng=None):
+        """Random photos from the same flight as `frame`: their IDs start the same."""
+        start = frame.entity_id[:-4]
+        found = self.fresh(self.page(start, 1, FLIGHT, ENTITY, "like").get("results") or [], skip)
+        found = [f for f in found if f.entity_id.startswith(start)]
+        return (rng or random).sample(found, min(count, len(found)))
 
 
 @contextmanager

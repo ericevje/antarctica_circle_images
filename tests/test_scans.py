@@ -170,6 +170,18 @@ def test_finder_picks_random_vertical_photos(usgs, tmp_path):
     assert usgs[1][-1][0] == "logout"
 
 
+def test_more_photos_from_one_flight(usgs):
+    usgs[0]["scene-search"] = {"totalHits": 9, "results": [scene(n) for n in range(8)]
+                               + [scene(1, entityId="ARCA000132VX001"), scene(1, entityId="ARCA999932V0001")]}
+    with scans.Session("me", "SECRET") as s:
+        got = scans.Finder(s).near(Frame("ARCA000132V0003"), 5, {"ARCA000132V0003"})
+        assert len(scans.Finder(s).near(Frame("ARCA000132V0003"), 50, set())) == 8
+    assert len({f.entity_id for f in got}) == 5
+    assert all(f.entity_id.startswith("ARCA000132V0") and f.entity_id != "ARCA000132V0003" for f in got)
+    only = next(c[1] for c in usgs[1] if c[0] == "scene-search")["sceneFilter"]["metadataFilter"]
+    assert only == {"filterType": "value", "filterId": scans.ENTITY, "value": "ARCA000132V", "operand": "like"}
+
+
 def test_search_falls_back_without_a_token(usgs, tmp_path, monkeypatch):
     monkeypatch.setattr(ee, "random_frames", lambda *a: ["old way", *a])
     said = []

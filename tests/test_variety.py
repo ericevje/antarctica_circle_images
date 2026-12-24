@@ -12,7 +12,7 @@ from antarctica.build import build, read_layout
 from antarctica.checks import film_text, is_vignetted, problem, shows_border
 from antarctica.circle import slots
 from antarctica.crop import crop_frame, load_grey
-from antarctica.gather import on_offer, spoiled, usable, weed
+from antarctica.gather import ready, spoiled, usable, weed
 from antarctica.pool import Measured, read_pool, write_pool
 from antarctica.project import Project, read_frames, write_frames
 from antarctica.select import PER_ROLL, pick_even
@@ -110,7 +110,7 @@ def test_offer_counts_only_what_fits(tmp_path):
     p = Project(tmp_path)
     write_frames(p.manifest, [frame(90, "a"), frame(91, "a")])
     write_pool(p.pool, pool_of(*((frame(n, "a"), 9, "") for n in range(20)), (frame(50, "b"), 9, "")))
-    assert on_offer(p) == PER_ROLL - 2 + 1
+    assert sum(ready(p, None).values()) == PER_ROLL - 2 + 1
 
 
 def test_weed_takes_out_bad_and_surplus_photos(tmp_path):

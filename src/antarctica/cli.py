@@ -305,7 +305,7 @@ def parser():
     p = command("make", cmd_make, "make a circle of a given size from start to finish, and check it")
     p.add_argument("inches", type=float, help="width of the circle")
     p.add_argument("--dpi", type=int, default=300, help="print resolution")
-    p.add_argument("--pages", type=int, default=300, help="most archive pages to search")
+    p.add_argument("--pages", type=int, default=1500, help="most archive pages to search")
     p.add_argument("--per-page", type=int, default=3,
                    help="photos to try from each page; fewer means more variety, but slower")
 

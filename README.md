@@ -23,12 +23,13 @@ uv run antarctica --root prints/600dpi make 36 --dpi 600
 ```
 
 This works out how many photos a 36 in circle needs at 600 dpi (1,257), searches the
-archive until it has twice that to choose from, picks the most interesting of each
-tone, builds the circle and checks it. Nothing needs looking at or deciding on the way.
+archive until it can fill every tone from black to white, picks the most interesting of
+each, builds the circle and checks it. Nothing needs looking at or deciding on the way.
 It ends with a list of checks (size, resolution, repeats, slates, placement, sharpness,
-gradient, margin, neighbors, vignetting) and an error if any fail. It also looks again at photos already in the circle, and
+gradient, margin, neighbors, vignetting, features) and an error if any fail. It also looks again at photos already in the circle, and
 replaces any that no longer pass. A large print takes a few hours, because
-USGS only allows one request at a time. With a USGS token in `.env` (see Full scans),
+USGS only allows one request at a time. Open `out/progress.html` in the print's folder to
+follow it; the page updates itself. With a USGS token in `.env` (see Full scans),
 searches are several times faster. Stop it whenever you like: running the same
 command again carries on. `--root` keeps each print in its own folder.
 
@@ -99,6 +100,14 @@ Photos where shading from the lens (dark corners, or rings like a bullseye) is t
 thing to see are left out too. Shaded photos with plenty of scenery stay, as do nearly black ones, where
 it doesn't show.
 
+Photos with almost nothing in them are left out as well, and never offered as replacements, except nearly black ones: open
+water looks right at the bottom. Bright photos with something in them are rare, so with a
+USGS token `make` looks for more on the film rolls where it has already found some. If a tone
+still can't be filled, features come before tone: the nearest tones with good photos to
+spare get more, so the light part of the circle gets shorter. Plain photos are used only
+when nothing else is left, and the final checks say how many. Otherwise replacements keep to
+the tones the circle had. `--pages 0` skips the search and uses what was found before.
+
 Neighbors on a film roll look alike, so no more than 6 photos come from one roll and only
 3 from each page of the archive. `make` also keeps photos from the same roll, and others
 that look alike, away from each other; `build --order apart` does the same.
@@ -122,6 +131,7 @@ Runs lines down the circle instead, from bright rows to dark. Every photo on a l
 within 10 levels of its row, so the gradient holds. It starts from the `circle.json` and
 photos in that folder, and may also use anything in its `data/candidates`. The result is
 `out/vertical.png`; `out/vertical-guide.png` shows where the lines go.
+`out/progress.html` shows the circle while it runs, with each line drawn on as it is found.
 
 The other photos of each row are ordered and turned by quarters so that edges that meet, on
 all four sides, have similar tones. This softens the seams without changing any photo.

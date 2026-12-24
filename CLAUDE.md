@@ -19,7 +19,7 @@ tying crop and circle together. `interest.py` scores photos; `select.py` (new
 photos) and `replace.py` (swaps, `refine`) both use it. `replace.py` finds and swaps frames; `picker.py`
 serves it to `web/picker.html`. `project.py` owns paths and the frame lists, and
 `pool.py` the frames already measured. `make.py` runs all of it unattended
-and verifies the print; `gather.py` searches and chooses for it and for `sample`.
+and verifies the print, and `progress.py` shows how far it is; `gather.py` searches and chooses for it and for `sample`.
 `lines.py` finds a coast or ridge in a
 photo and `runs.py` joins photos along them; `vertical.py` runs lines down
 through the gradient. All are experiments, not used by `build`.
@@ -51,6 +51,11 @@ searching for `make` and `sample`. Tests never touch the network.
 - Vignetting: `is_vignetted` in `checks.py` drops photos that are mostly lens shading; nothing
   corrects it. `make` applies this to photos already in a circle, `build` doesn't, so the first
   print keeps its 11.
+- Plain photos: `is_plain` in `pool.py` is an absolute minimum, unlike the interest score. It is
+  not a `problem`, because `make` falls back on plain photos when nothing else is left. Features
+  come before tone (`spill`): the user chose a shorter light part over blank snow. `replace.py` never offers plain ones.
+- `goals` keeps the tones of the circle last built (`circle.json`). Without that, gaps at
+  the bright end fill up with greyer photos, which are easier to find.
 - Look-alikes: `PER_ROLL` in `select.py` limits a roll, `apart.py` orders photos within a row.
 - The first print uses `edge: smooth` and `order: shuffle`. Leave those as they are, or its
   photos move.

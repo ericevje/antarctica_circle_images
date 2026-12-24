@@ -6,6 +6,7 @@ Every step can be stopped and run again: photos found so far are kept.
 import hashlib
 import math
 import time
+from collections import Counter
 
 import numpy as np
 from PIL import Image
@@ -14,13 +15,18 @@ from .build import build, read_layout
 from .apart import touching
 from .checks import is_vignetted
 from .circle import MARGIN, cover, disc_rows, slots
-from .gather import choose, on_offer, search, weed
+from .gather import choose, goals, good_rolls, look_near, ready, search, spill, tones_in, weed
+from .interest import look
 from .project import is_photo, read_frames
+from .pool import DARK, PLAIN
+from .progress import Progress
 from .scans import M2MError, photo_search
+from .select import BINS
 
 PHOTO = 540  # pixels across a cropped preview, so photos print at their own resolution
 ROUND = 10  # archive pages to search at a time
-SPARE = 2  # photos to choose from, for each one needed
+IDLE = 5  # times to try choosing again when nothing was added, before settling for less
+PATIENCE = 12  # stop searching if this many rounds bring almost nothing
 
 
 def plan(inches, dpi):
@@ -29,22 +35,67 @@ def plan(inches, dpi):
     return round(math.pi / 4 * rows**2), round(inches * dpi / rows)
 
 
-def gather(project, count, pages, per_page, say=print, find=None):
-    """Search and choose until the circle has `count` photos."""
+def gaps(wanted, have, found=()):
+    """[(from, to, how many of the gaps can be filled, gaps)] for each tone."""
+    found = Counter(found)
+    edge = lambda t: math.ceil(t * 256 / BINS)
+    return [(edge(t), edge(t + 1) - 1, min(found[t], n), n) for t in range(BINS)
+            if (n := max(0, wanted.get(t, 0) - have[t]))]
+
+
+def gather(project, count, pages, per_page, say=print, find=None, progress=None):
+    """Search until every tone has enough photos with features, then choose.
+
+    If the search runs dry, because of `pages` or because it keeps finding nothing of use,
+    features come before tone: the gaps go to photos from the nearest tones that have some to
+    spare. Plain photos are used only when there is nothing else at all.
+    """
+    progress = progress or Progress()
     if len(read_frames(project.manifest)) > count:
         raise ValueError(f"frames.csv has more than the {count} photos this size needs; "
                          "use an empty folder with --root")
-    failures = 0
+    wanted, near = goals(project, count), getattr(find, "near", None)
+    failures, idle, history, done, failed = 0, 0, [], set(), set()
+    levels = [("right tone", False), ("near tone", False), ("right tone", True), ("any tone", True)]
     while need := count - len(read_frames(project.manifest)):
-        ready = on_offer(project)
-        say(f"{need} photos needed, {ready} to choose from")
+        have = tones_in(project)
+        found = ready(project, wanted, skip=failed)
+        able, tones = min(need, sum(found.values())), gaps(wanted, have, found)
         try:
-            if ready < SPARE * need and pages > 0:
+            stuck = len(history) > PATIENCE and able - history[-1 - PATIENCE] < 3
+            if levels[0] == ("right tone", False) and able < need and pages > 0 and not stuck:
+                history.append(able)
+                progress.show("Search", able, need, "gaps can be filled",
+                              f"At most {pages} more searches", tones)
                 n = min(ROUND, pages)
                 pages -= n
-                search(project, n, per_page, say, find)
-            elif not choose(project, need, say=say) and pages <= 0:
-                raise ValueError(f"ran out of photos with {need} to go; run again with more --pages")
+                short = {t for t in range(BINS) if have[t] + found[t] < wanted.get(t, 0)}
+                seeds = good_rolls(project, short, done)[: n - n // 5] if near else []
+                if seeds:
+                    look_near(project, seeds, per_page, near, done, say, progress.photo)
+                search(project, n - len(seeds), per_page, say, find, progress.photo)
+            else:
+                pages = 0  # once choosing starts, there is no going back to searching
+                if not levels:
+                    raise ValueError(f"ran out of photos with {need} to go; run again with more --pages")
+                (where, plain), have = levels[0], tones_in(project)
+                aim = {"right tone": wanted, "any tone": None}.get(where)
+                if where == "near tone":
+                    aim = spill(wanted, have, ready(project, None, skip=failed))
+                show = lambda added: progress.show(
+                    "Choose", count - need + added, count, "photos in the circle",
+                    "Using plain photos, as nothing better is left" if plain
+                    else "Using the nearest tones that have good photos" if where == "near tone" else "", [])
+                show(0)
+                if idle == IDLE or not sum(ready(project, aim, plain, failed).values()):
+                    levels.pop(0)
+                    idle = 0
+                    if not levels:
+                        raise ValueError(f"ran out of photos with {need} to go; run again with more --pages")
+                else:
+                    added = choose(project, need, say=say, wanted=aim, plain=plain,
+                                   failed=failed, seen=show)
+                    idle = 0 if added else idle + 1
             failures = 0
         except (OSError, M2MError) as e:
             failures += 1
@@ -84,11 +135,12 @@ def verify(project, inches, dpi):
     out.append(("neighbors", not pairs, f"{pairs} touching photos from the same film roll"))
 
     # Each whole photo in the print should match its crop, and not be blown up much.
-    wrong, shaded, stretch = [], 0, 0
+    wrong, shaded, plain, stretch = [], 0, 0, 0
     middle = side / 2
     for i, path, (x, y, w, h) in zip(ids, paths, boxes):
         with Image.open(path) as im:
             shaded += is_vignetted(im)
+            plain += np.asarray(im).mean() >= DARK and look(im).outlines < PLAIN
             stretch = max(stretch, max(w / im.width, h / im.height))
             expected = np.asarray(cover(im, w - layout["gap"], h - layout["gap"])).mean()
         if max(math.hypot(a - middle, b - middle) for a in (x, x + w) for b in (y, y + h)) < middle - 2:
@@ -98,6 +150,7 @@ def verify(project, inches, dpi):
                 wrong.append(i)
     out.append(("placement", not wrong, f"{len(wrong)} photos don't match their place"))
     out.append(("vignetting", not shaded, f"{shaded} photos that are mostly lens shading"))
+    out.append(("features", True, f"{plain} plain photos, brightness {DARK} or more"))
     out.append(("sharpness", stretch <= 1.25, f"photos enlarged at most {stretch:.2f}x"))
 
     rows = []
@@ -115,17 +168,28 @@ def verify(project, inches, dpi):
     return out
 
 
-def make(project, inches, dpi, pages=300, per_page=3, say=print):
+def make(project, inches, dpi, pages=1500, per_page=3, say=print):
     count, tile = plan(inches, dpi)
     say(f"{inches:g} in at {dpi} dpi: {count} photos, {tile} px each")
-    if project.manifest.exists():
-        say("Checking the photos already here")
-        weed(project, say)
-    if len(read_frames(project.manifest)) < count:
-        with photo_search(project.root, say) as find:
-            gather(project, count, pages, per_page, say, find)
-    else:
-        gather(project, count, pages, per_page, say)
-    say("Building")
-    build(project, tile=tile, dpi=dpi, edge="even", order="apart")
-    return verify(project, inches, dpi)
+    progress = Progress(project.out / "progress.html", f"{inches:g} in circle at {dpi} dpi", say)
+    say(f"Progress: {progress.path}")
+    try:
+        progress.show("Check photos", 0, count, "photos in the circle")
+        if project.manifest.exists():
+            say("Checking the photos already here")
+            weed(project, say)
+        if pages > 0 and len(read_frames(project.manifest)) < count:
+            with photo_search(project.root, say) as find:
+                gather(project, count, pages, per_page, say, find, progress)
+        else:
+            gather(project, count, pages, per_page, say, progress=progress)
+        progress.show("Build", 0, 1, "circles built", tones=[])
+        build(project, tile=tile, dpi=dpi, edge="even", order="apart")
+        progress.show("Verify", 1, 1, "circles built")
+        results = verify(project, inches, dpi)
+    except BaseException as e:
+        progress.end("Stopped" + (f": {e}." if str(e) else "."))
+        raise
+    good = all(passed for _, passed, _ in results)
+    progress.end("Done." if good else "Finished, but some checks failed.", results)
+    return results

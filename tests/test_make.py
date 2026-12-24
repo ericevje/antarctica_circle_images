@@ -36,6 +36,7 @@ def usgs(monkeypatch):
     monkeypatch.setattr(ee, "random_frames", random_frames)
     monkeypatch.setattr(ee, "download", download)
     monkeypatch.setattr(make, "PHOTO", 40)
+    monkeypatch.setattr(make, "PATIENCE", 2)  # this archive has nothing near white
     monkeypatch.setattr(make.time, "sleep", lambda s: None)
 
 
@@ -46,7 +47,7 @@ def test_plan_for_the_print():
 def test_make_from_nothing(usgs, tmp_path, capsys):
     cli.main(["--root", str(tmp_path), "make", "2", "--dpi", "100"])
     out = capsys.readouterr().out
-    assert "FAILED" not in out and out.count("  ok ") == 10
+    assert "FAILED" not in out and out.count("  ok ") == 11
     frames = read_frames(Project(tmp_path).manifest)
     assert len(frames) == make.plan(2, 100)[0]
     assert not any(int(f.entity_id[4:10]) % 10 == 0 for f in frames)  # no blank ones
