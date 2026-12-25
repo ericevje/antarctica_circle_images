@@ -12,11 +12,12 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageOps
 
 from . import earthexplorer as ee
-from . import vertical
+from . import qa, vertical
 from .build import DEFAULTS, build, crops, interest, read_layout
 from .circle import MARGIN
 from .gather import choose, search
 from .make import make
+from .mend import mend
 from .mask import apply_mask
 from .picker import serve
 from .project import Project, read_frames, write_frames
@@ -175,6 +176,27 @@ def cmd_pick(project, a):
             pass
 
 
+def cmd_qa(project, a):
+    """Look at every photo of the finished print, at the size it prints."""
+    print("Opening the print file")
+    with qa.serve(project, a.port, a.picture) as server:
+        print(f"Final check: http://localhost:{a.port}  (Ctrl+C to stop)")
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+def cmd_mend(project, a):
+    """Replace the photos flagged in the final check of a circle with lines."""
+    done, left = mend(project, a.ids)
+    for old, new, _ in done:
+        print(f"  {old} -> {new}")
+    print(f"Replaced {len(done)}. Check just those with `antarctica qa`.")
+    if left:
+        sys.exit(f"Still to do: {', '.join(left)}")
+
+
 def gigabytes(scans):
     unknown = sum(not s.size for s in scans)
     return f"{sum(s.size for s in scans) / 1e9:.2f} GB" + (f" + {unknown} of unknown size" if unknown else "")
@@ -322,6 +344,14 @@ def parser():
     p = command("pick", cmd_pick, "choose photos to replace, by clicking on the circle")
     p.add_argument("--port", type=int, default=8001)
     search_options(p)
+
+    p = command("qa", cmd_qa, "check every photo of the finished print, at print size and twice that")
+    p.add_argument("--port", type=int, default=8002)
+    p.add_argument("--picture", choices=qa.PICTURES,
+                   help="which file in out/ to check (default: vertical.png if there is one, or circle.png)")
+
+    p = command("mend", cmd_mend, "replace photos flagged in qa, in a circle with lines; the rest stay put")
+    p.add_argument("ids", nargs="*", metavar="ID", help="default: everything flagged in qa.csv")
 
     p = command("replace", cmd_replace, "find a replacement for photos and swap it in")
     p.add_argument("ids", nargs="+", metavar="ID")

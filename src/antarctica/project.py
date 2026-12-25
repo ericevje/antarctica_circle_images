@@ -46,6 +46,14 @@ class Project:
         self.out = self.root / "out"
         self.web = self.root / "web"
 
+    def page(self, name):
+        """A web page: this project's own, or else the one that comes with the code."""
+        places = [self.web, *(p / "web" for p in self.root.parents), Path(__file__).parents[2] / "web"]
+        found = next((p / name for p in places if (p / name).exists()), None)
+        if not found:
+            raise FileNotFoundError(f"{name} is missing from the web folder")
+        return found
+
     def images(self):
         if not self.originals.is_dir():
             return []

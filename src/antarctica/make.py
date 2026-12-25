@@ -13,12 +13,12 @@ from PIL import Image
 
 from .build import build, read_layout
 from .apart import touching
-from .checks import is_vignetted
+from .checks import detail, is_vignetted
 from .circle import MARGIN, cover, disc_rows, slots
 from .gather import choose, goals, good_rolls, look_near, ready, search, spill, tones_in, weed
 from .interest import look
 from .project import is_photo, read_frames
-from .pool import DARK, PLAIN
+from .pool import BLURRY, DARK, PLAIN
 from .progress import Progress
 from .scans import M2MError, photo_search
 from .select import BINS
@@ -140,7 +140,7 @@ def verify(project, inches, dpi):
     for i, path, (x, y, w, h) in zip(ids, paths, boxes):
         with Image.open(path) as im:
             shaded += is_vignetted(im)
-            plain += np.asarray(im).mean() >= DARK and look(im).outlines < PLAIN
+            plain += np.asarray(im).mean() >= DARK and (look(im).outlines < PLAIN or detail(im) < BLURRY)
             stretch = max(stretch, max(w / im.width, h / im.height))
             expected = np.asarray(cover(im, w - layout["gap"], h - layout["gap"])).mean()
         if max(math.hypot(a - middle, b - middle) for a in (x, x + w) for b in (y, y + h)) < middle - 2:
@@ -150,7 +150,7 @@ def verify(project, inches, dpi):
                 wrong.append(i)
     out.append(("placement", not wrong, f"{len(wrong)} photos don't match their place"))
     out.append(("vignetting", not shaded, f"{shaded} photos that are mostly lens shading"))
-    out.append(("features", True, f"{plain} plain photos, brightness {DARK} or more"))
+    out.append(("features", True, f"{plain} plain or blurry photos, brightness {DARK} or more"))
     out.append(("sharpness", stretch <= 1.25, f"photos enlarged at most {stretch:.2f}x"))
 
     rows = []

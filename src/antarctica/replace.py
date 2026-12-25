@@ -12,7 +12,7 @@ from urllib.error import HTTPError
 
 from . import earthexplorer as ee
 from .build import crops, interest, looks, read_layout, write_layout
-from .checks import problem
+from .checks import detail, problem
 from .crop import brightness, crop_frame, load_grey, texture
 from .interest import look as look_at, rate
 from .pool import Measured, is_plain, read_pool, write_pool
@@ -39,7 +39,7 @@ def measure(project, frame, photo=None):
 
 
 def examine(frame, crop):
-    return Measured(frame, brightness(crop), texture(crop), problem(crop), look_at(crop))
+    return Measured(frame, brightness(crop), texture(crop), problem(crop), look_at(crop), detail(crop))
 
 
 def score(m, reference):

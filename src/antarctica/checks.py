@@ -8,6 +8,8 @@ wrongly flagged about 1 good photo in 25; the border check caught 14 of 19 and
 wrongly flagged 2 of 315.
 """
 
+import functools
+
 import numpy as np
 from PIL import Image, ImageChops, ImageFilter
 
@@ -130,6 +132,28 @@ def is_vignetted(crop):
     depth, strength, evenness = rings(crop)
     return depth >= 3 and (strength >= 1.2 and evenness >= 0.7
                            or strength >= 0.8 and evenness >= 0.8)
+
+
+@functools.cache
+def _blur(sigma, n):
+    r = int(4 * sigma + 0.5)
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2)
+    m = np.zeros((n, n + 2 * r), np.float32)
+    for i in range(n):
+        m[i, i : i + 2 * r + 1] = k / k.sum()
+    return m @ np.pad(np.eye(n, dtype=np.float32), ((r, r), (0, 0)), "reflect")
+
+
+def detail(crop):
+    """How much fine detail the sharpest patch of a photo has.
+
+    Clouds and out of focus photos have large soft shapes but nothing fine anywhere. The
+    photo is cut into 12 x 12 patches, leaving out the rim.
+    """
+    a = np.asarray(crop.convert("L").resize((540, 540), Image.LANCZOS)).astype(np.float32)
+    one, two = _blur(1, 540), _blur(2, 540)
+    fine = (one @ a @ one.T - two @ a @ two.T)[18:-18, 18:-18] / (np.sqrt(a.mean() + 12) / 10)
+    return float(np.sqrt((fine * fine).reshape(12, 42, 12, 42).mean((1, 3)).max()))
 
 
 def problem(crop):

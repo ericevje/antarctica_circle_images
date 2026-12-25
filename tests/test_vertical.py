@@ -208,3 +208,42 @@ def test_sharpness_is_measured_in_the_picture():
     assert got[True, False] > 0 and got[False, False] > 0
     calm = v.sharpness(Image.new("L", (2160, 2160), 100), 2160, grid(4, 4), {5})
     assert set(calm.values()) == {0}
+
+
+def test_lanes_spread_the_lines():
+    assert v.lanes(1, 1000) == [None]
+    got = v.lanes(4, 1000)
+    ends = sorted((x - far, x + far) for x, far in got)
+    assert all(a[1] < b[0] for a, b in zip(ends, ends[1:])) and -500 < ends[0][0] and ends[-1][1] < 500
+    assert abs(got[0][0]) < abs(got[-1][0])  # from the middle out
+    s = v.Search.__new__(v.Search)
+    s.radius, s.lane = 5400, (1000, 300)
+    assert list(s.inside(9, np.array([0, 800, 1200, 1400]))) == [False, True, True, False]
+
+
+def test_no_roll_goes_over_its_limit():
+    roll = lambda i: i[0]
+    rest = [f"a{n}" for n in range(6)] + [f"b{n}" for n in range(6)] + ["c0", "c1"]
+    level = {i: 10.0 * n for n, i in enumerate(rest)} | {"b9": 50.0}
+    on_line = {"b9": 50.0, "a8": 21.0, "a9": 33.0, "d1": 125.0}  # b9 was in the circle already
+    left = v.trim(rest, on_line, 15, level, roll)
+    together = [*left, *on_line]
+    assert len(together) == 15 and max(sum(roll(i) == r for i in together) for r in "abcd") <= v.PER_ROLL
+    assert "a2" not in left and "a3" not in left  # those nearest in brightness make room
+    s = v.Search.__new__(v.Search)
+    s.near, s.taken, s.v = [set()] * 9, {n: 3 for n in range(5)}, {"roll": np.array([3, 4])}
+    assert s.rolls_near(8) == [] and s.rolls_near(8, [(7, 0, 0.0)]) == [3]
+
+
+def test_strong_contrast_is_judged_within_a_row():
+    flat, strong = Image.new("L", (90, 90), 90), Image.fromarray(np.tile([0, 255], (90, 45)).astype(np.uint8))
+    strong = Image.fromarray(np.repeat([0, 255], 45)[None].repeat(90, 0).astype(np.uint8))
+    got = v.contrast([flat, strong, strong, strong], [0, 0, 1, 1])
+    assert got[1] > 0.9 and got[0] < -0.9 and abs(got[2:]).max() < 0.01
+
+
+def test_a_fair_count_gives_no_photo_a_reason_to_be_at_the_rim():
+    choices = [[tuple(np.full(v.STRIPS, float(t)) for _ in range(4)) for t in (90, 100, 110, 250)]] * 4
+    for _, _, table in v.steps_at_seams(grid(2, 2), choices, set(), 1.0, True):
+        t = np.array(table)
+        assert np.abs(t.mean(0)).max() < 1e-3 and np.abs(t.mean(1)).max() < 1e-3

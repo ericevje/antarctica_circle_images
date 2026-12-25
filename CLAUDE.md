@@ -17,7 +17,7 @@ uv run antarctica build
 previews) -> `crop.py` -> `checks.py` -> `circle.py` -> `mask.py`, with `build.py`
 tying crop and circle together. `interest.py` scores photos; `select.py` (new
 photos) and `replace.py` (swaps, `refine`) both use it. `replace.py` finds and swaps frames; `picker.py`
-serves it to `web/picker.html`. `project.py` owns paths and the frame lists, and
+serves it to `web/picker.html`. `qa.py` serves the final check (`web/qa.html`), cut from the finished print, and `mend.py` replaces what was flagged there, in place, in a circle with lines. `project.py` owns paths and the frame lists, and
 `pool.py` the frames already measured. `make.py` runs all of it unattended
 and verifies the print, and `progress.py` shows how far it is; `gather.py` searches and chooses for it and for `sample`.
 `lines.py` finds a coast or ridge in a
@@ -54,6 +54,7 @@ searching for `make` and `sample`. Tests never touch the network.
 - Plain photos: `is_plain` in `pool.py` is an absolute minimum, unlike the interest score. It is
   not a `problem`, because `make` falls back on plain photos when nothing else is left. Features
   come before tone (`spill`): the user chose a shorter light part over blank snow. `replace.py` never offers plain ones.
+- Blurry photos: `BLURRY` in `pool.py` is a minimum for `detail` in `checks.py`, treated like plain.
 - `goals` keeps the tones of the circle last built (`circle.json`). Without that, gaps at
   the bright end fill up with greyer photos, which are easier to find.
 - Look-alikes: `PER_ROLL` in `select.py` limits a roll, `apart.py` orders photos within a row.

@@ -82,6 +82,30 @@ roll the circle doesn't use yet all count in its favor. The search tries frames 
 has measured before (`pool.csv`), then random pages of the archive, which take about
 30 seconds each. Very dark photos are rare and may need `--pages 20`.
 
+### Final check
+
+```bash
+uv run antarctica --root prints/600dpi-lines qa       # http://localhost:8002
+```
+
+Steps through every photo of a finished print, at the size it prints and at twice that. The
+photos are cut from the print file itself. **Show neighbors** adds the photos around it, and
+clicking one goes there. Mark each as good or flag it with a note; verdicts are saved in
+`qa.csv`, so you can stop and carry on. If part of the print changes, its photos need checking again.
+
+Keys: G good, F flag, N neighbors, left and right to step, up and down to change rows. On a
+Mac the sizes are right on the main screen; for another one, use **Screen size** and a bank card.
+It opens `out/vertical.png` if there is one, or else `out/circle.png` (`--picture` chooses).
+
+```bash
+uv run antarctica --root prints/600dpi-lines mend
+```
+
+Replaces the flagged photos of a circle with lines, using good photos already measured.
+Nothing else moves, and `qa` then opens on just the new ones. Each replacement is as close in
+brightness as the spares allow, which near the top can be 40 levels off. A line may break where
+no photo carries it on. `vertical-guide.png` isn't redrawn.
+
 ### Adding photos
 
 ```bash
@@ -99,6 +123,8 @@ from the picture. If two frames on a roll show their edge, the whole roll is lef
 Photos where shading from the lens (dark corners, or rings like a bullseye) is the main
 thing to see are left out too. Shaded photos with plenty of scenery stay, as do nearly black ones, where
 it doesn't show.
+
+Blurry photos are left out too.
 
 Photos with almost nothing in them are left out as well, and never offered as replacements, except nearly black ones: open
 water looks right at the bottom. Bright photos with something in them are rare, so with a
@@ -128,7 +154,7 @@ uv run antarctica --root prints/vertical-test vertical --count 4
 ```
 
 Runs lines down the circle instead, from bright rows to dark. Every photo on a line stays
-within 10 levels of its row, so the gradient holds. It starts from the `circle.json` and
+within 10 levels of its row, so the gradient holds. Each line keeps to its own lane, to spread them out. It starts from the `circle.json` and
 photos in that folder, and may also use anything in its `data/candidates`. The result is
 `out/vertical.png`; `out/vertical-guide.png` shows where the lines go.
 `out/progress.html` shows the circle while it runs, with each line drawn on as it is found.

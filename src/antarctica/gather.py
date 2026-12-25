@@ -169,7 +169,7 @@ def weed(project, say=print):
     with ProcessPoolExecutor(max(1, (os.cpu_count() or 2) // 2)) as workers:
         found = dict(zip((p.stem for p in paths), workers.map(_problem, paths, chunksize=8)))
     for f in frames:  # so that the whole roll can be judged
-        if f.entity_id not in pool and f.entity_id in files:
+        if f.entity_id in files and (f.entity_id not in pool or pool[f.entity_id].detail is None):
             pool[f.entity_id] = measure(project, f, files[f.entity_id])
     for i, why in found.items():
         if why and i in pool:

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Final check</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--paper:#fff;--ink:#0a0a0a;--line:#3a3a3a;--dim:#b4b4b4;--hot:#ff5a1f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:#fff;font:400 16px/1.4 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif}
+button,input,select{font:inherit;color:#fff;background:none;border:1px solid var(--line);border-radius:3px;min-height:40px;padding:0 12px}
+button{font-weight:500;cursor:pointer}
+button:hover:not(:disabled){border-color:#fff}
+button:disabled{opacity:.4;cursor:default}
+select{background:var(--ink)}
+.go{background:var(--hot);border-color:var(--hot);color:#0a0a0a;font-weight:600}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+kbd{font:inherit;font-size:13px;opacity:.7;margin-left:6px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 296px;height:100%}
+.stage{background:var(--paper);color:#0a0a0a;overflow:auto;display:flex;padding:14px}
+.sizes{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center;margin:auto}
+figure{margin:0;flex:none}
+figcaption{margin-top:8px;color:#555;font-size:15px}
+.shot{position:relative;background:#fff}
+.shot img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.shot svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.shot rect{fill:transparent;cursor:pointer}
+.shot rect:hover{stroke:var(--hot);stroke-width:2;vector-effect:non-scaling-stroke}
+.shot path{fill:none;stroke:var(--hot);stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none}
+aside{overflow-y:auto;padding:16px;border-left:1px solid var(--line)}
+h1{font-size:24px;font-weight:600;line-height:1.05;margin:0 0 4px}
+p{margin:0 0 12px;color:var(--dim)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:#fff;width:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+label{display:block;color:var(--dim);font-size:15px}
+input[type=text],select{width:100%}
+#note{margin-bottom:12px}
+#about{margin:12px 0;overflow-wrap:anywhere}
+#about span{color:var(--dim)}
+#verdict{font-weight:600}
+#map{width:100%;display:block;cursor:pointer;margin:12px 0 4px;background:#fff}
+#msg{min-height:1.4em;color:#fff}
+.on{border-color:#fff;background:#fff;color:#0a0a0a}
+dialog{background:var(--ink);color:#fff;border:1px solid var(--line);border-radius:4px;padding:24px;max-width:min(92vw,560px)}
+dialog::backdrop{background:#000a}
+#card{border:2px solid var(--hot);border-radius:.125in;margin:16px 0}
+input[type=range]{width:100%;padding:0;accent-color:var(--hot)}
+@media(max-width:760px){html,body{height:auto}main{grid-template-columns:minmax(0,1fr);height:auto}aside{border-left:0}.stage{min-height:50vh}}
+</style>
+</head>
+<body>
+<main>
+  <section class="stage" aria-label="The photo as it prints">
+    <div class="sizes">
+      <figure><div class="shot" id="one"></div><figcaption>Print size, <span id="inches"></span></figcaption></figure>
+      <figure><div class="shot" id="two"></div><figcaption>Twice print size</figcaption></figure>
+    </div>
+  </section>
+  <aside>
+    <h1>Final check</h1>
+    <p id="file"></p>
+    <div class="bar"><i id="fill"></i></div>
+    <p id="count" role="status"></p>
+    <div class="pair">
+      <button id="good" class="go">Looks good<kbd>G</kbd></button>
+      <button id="flag">Flag<kbd>F</kbd></button>
+      <button id="prev" aria-label="Previous photo">← Previous</button>
+      <button id="next" aria-label="Next photo">Next →</button>
+    </div>
+    <label for="note">Note</label><input type="text" id="note" maxlength="500" placeholder="What’s wrong with it?">
+    <button id="around" aria-pressed="false" style="width:100%">Show neighbors<kbd>N</kbd></button>
+    <div id="about"></div>
+    <label for="show">Step through</label>
+    <select id="show"><option value="all">All photos</option><option value="open">Not checked yet</option><option value="flag">Flagged</option><option value="line">On a line</option></select>
+    <canvas id="map" width="900" height="900" role="img" aria-label="The whole circle. Click to go to a photo."></canvas>
+    <p>Orange is flagged, green is good. Click to jump.</p>
+    <div class="pair"><button id="copy">Copy flagged</button><button id="size">Screen size</button></div>
+    <div id="msg" role="status"></div>
+  </aside>
+</main>
+<dialog id="fit">
+  <h1>Match your screen</h1>
+  <p>Hold a bank card against the box. Drag until they are the same width.</p>
+  <div id="card"></div>
+  <input type="range" id="ppi" min="70" max="400" step="0.5" aria-label="Screen pixels per inch">
+  <p id="ppinow"></p>
+  <button class="go" id="done">Done</button>
+</dialog>
+<script>
+{
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+const CARD = [85.6 / 25.4, 53.98 / 25.4];
+let T, P, at = 0, around = false, ppi, picture, saving = Promise.resolve();
+
+// Screen pixels per inch stay the same when the browser zooms; CSS pixels don't.
+const inch = () => ppi / devicePixelRatio;
+const remember = (k, v) => { try { localStorage.setItem(k, v) } catch {} };
+const recall = k => { try { return localStorage.getItem(k) } catch { return null } };
+const wanted = p => ({ all: true, open: !p.verdict, flag: p.verdict === 'flag', line: p.line != null })[$('show').value];
+
+function touching(k) {
+  const [x, y, w, h] = P[k].box;
+  return P.map((p, n) => n).filter(n => n !== k && P[n].box[0] < x + 2 * w && P[n].box[0] + P[n].box[2] > x - w
+    && P[n].box[1] < y + 2 * h && P[n].box[1] + P[n].box[3] > y - h);
+}
+
+function draw(id, times) {
+  const [x, y, w, h] = P[at].box, m = around ? 1 : 0, box = $(id), k = inch() * times / T.dpi;
+  const W = w * (1 + 2 * m), H = h * (1 + 2 * m);
+  box.style.width = W * k + 'px'; box.style.height = H * k + 'px';
+  const img = new Image();
+  img.alt = around ? `Photo ${P[at].id} with the photos around it` : `Photo ${P[at].id}`;
+  img.src = `${around ? 'around' : 'photo'}/${at}.png`;
+  box.replaceChildren(img);
+  if (!around) return;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `${x - w} ${y - h} ${W} ${H}`);
+  for (const n of touching(at)) {
+    const r = document.createElementNS(NS, 'rect'), b = P[n].box;
+    ['x', 'y', 'width', 'height'].forEach((a, i) => r.setAttribute(a, b[i]));
+    const t = document.createElementNS(NS, 'title'); t.textContent = `Go to ${P[n].id}`;
+    r.append(t); r.onclick = () => go(n); svg.append(r);
+  }
+  const c = w * .14, mark = document.createElementNS(NS, 'path');  // corners only, so the seams stay clear
+  mark.setAttribute('d', [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]
+    .map(([a, b, i, j]) => `M${a + i * c} ${b}H${a}V${b + j * c}`).join(''));
+  svg.append(mark); box.append(svg);
+}
+
+function map() {
+  const c = $('map').getContext('2d'), k = 900 / T.side;
+  c.clearRect(0, 0, 900, 900);
+  if (picture) c.drawImage(picture, 0, 0, 900, 900);
+  P.forEach(p => { if (p.verdict) { c.fillStyle = p.verdict === 'flag' ? '#ff5a1fcc' : '#2f9e5f66'; c.fillRect(...p.box.map(v => v * k)) } });
+  c.lineWidth = 6; c.strokeStyle = '#ff5a1f'; c.strokeRect(...P[at].box.map(v => v * k));
+}
+
+function show() {
+  const p = P[at], done = P.filter(q => q.verdict).length, bad = P.filter(q => q.verdict === 'flag').length;
+  draw('one', 1); draw('two', 2); map();
+  $('inches').textContent = p.box.slice(2).map(v => (v / T.dpi).toFixed(2)).join(' × ') + ' in';
+  $('fill').style.width = 100 * done / P.length + '%';
+  $('count').textContent = `${done} of ${P.length} checked, ${bad} flagged`;
+  $('note').value = p.note;
+  $('good').classList.toggle('go', p.verdict !== 'flag');
+  const about = $('about'), line = (a, b) => { const d = document.createElement('div'), s = document.createElement('span'); s.textContent = a + ' '; d.append(s, b); return d };
+  const inRow = P.filter(q => q.row === p.row), v = document.createElement('div');
+  v.id = 'verdict'; v.textContent = { good: 'Looks good', flag: 'Flagged', '': 'Not checked yet' }[p.verdict];
+  about.replaceChildren(v, line('Photo', p.id), line('Row', `${p.row} of ${T.rows}, number ${inRow.indexOf(p) + 1} of ${inRow.length}`));
+  if (p.line != null) about.append(line('On line', p.line));
+  if (p.acquired) about.append(line('Taken', p.acquired));
+  if (p.coordinates) about.append(line('Where', p.coordinates));
+  if (p.roll) about.append(line('Film roll', p.roll));
+  remember('qa-at-' + T.name + T.picture, p.id);
+  const after = step(1); if (after != null) new Image().src = `${around ? 'around' : 'photo'}/${after}.png`;
+}
+
+function go(n) { if (n == null) return; keep(); at = n; $('msg').textContent = ''; show() }
+function step(by) {
+  for (let n = at + by; n >= 0 && n < P.length; n += by) if (wanted(P[n])) return n;
+  return null;
+}
+function move(by) { const n = step(by); n == null ? $('msg').textContent = by > 0 ? 'That was the last one.' : 'This is the first one.' : go(n) }
+function row(by) {
+  const [x, , w] = P[at].box, mid = x + w / 2, near = P.map((p, n) => n).filter(n => P[n].row === P[at].row + by);
+  if (near.length) go(near.reduce((a, b) => Math.abs(P[a].box[0] + P[a].box[2] / 2 - mid) <= Math.abs(P[b].box[0] + P[b].box[2] / 2 - mid) ? a : b));
+}
+
+// One at a time and in order, so that the last click always wins.
+function save(n, verdict, note) {
+  const p = P[n], before = [p.verdict, p.note];
+  p.verdict = verdict; p.note = verdict ? note : '';
+  saving = saving.then(async () => {
+    let why = 'the checker is not running';
+    try {
+      const r = await fetch('mark', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slot: n, verdict, note: p.note }) });
+      if (r.ok) return;
+      why = (await r.json()).error;
+    } catch {}
+    [p.verdict, p.note] = before; show(); $('msg').textContent = `Not saved: ${why}.`;
+  });
+}
+// A note typed on a photo that already has a verdict is kept when you move on.
+function keep() { const p = P[at], t = $('note').value.trim(); if (p.verdict && t !== p.note) save(at, p.verdict, t) }
+
+function judge(verdict) {
+  const again = P[at].verdict === verdict && $('note').value.trim() === P[at].note;
+  save(at, again ? '' : verdict, $('note').value.trim());
+  $('msg').textContent = '';
+  if (again) return show();
+  if (verdict === 'flag') { show(); $('note').focus(); return }
+  const n = step(1);
+  n == null ? (show(), $('msg').textContent = 'That was the last one.') : (at = n, show());
+}
+
+function fit() {
+  $('card').style.width = CARD[0] * inch() + 'px'; $('card').style.height = CARD[1] * inch() + 'px';
+  $('ppi').value = ppi; $('ppinow').textContent = `${(+ppi).toFixed(1)} screen pixels per inch`;
+}
+
+$('good').onclick = () => judge('good');
+$('flag').onclick = () => judge('flag');
+$('next').onclick = () => move(1);
+$('prev').onclick = () => move(-1);
+$('around').onclick = () => { around = !around; $('around').setAttribute('aria-pressed', around); $('around').classList.toggle('on', around); keep(); show() };
+$('show').onchange = () => { if (!wanted(P[at])) { const n = P.findIndex(wanted); n < 0 ? $('msg').textContent = 'There are none.' : go(n) } $('show').blur() };
+$('size').onclick = () => { fit(); $('fit').showModal() };
+$('ppi').oninput = e => { ppi = +e.target.value; remember('qa-ppi', ppi); fit() };
+$('done').onclick = () => $('fit').close();
+$('fit').onclose = show;
+$('map').onclick = e => {
+  const r = $('map').getBoundingClientRect(), x = (e.clientX - r.left) / r.width * T.side, y = (e.clientY - r.top) / r.height * T.side;
+  const n = P.findIndex(({ box: [a, b, w, h] }) => x >= a && x < a + w && y >= b && y < b + h); if (n >= 0) go(n);
+};
+$('copy').onclick = async () => {
+  keep();
+  const bad = P.filter(p => p.verdict === 'flag');
+  if (!bad.length) return $('msg').textContent = 'Nothing is flagged.';
+  try { await navigator.clipboard.writeText(bad.map(p => p.note ? `${p.id}  ${p.note}` : p.id).join('\n')); $('msg').textContent = `Copied ${bad.length}.` }
+  catch { $('msg').textContent = 'The browser did not allow copying. The list is in qa.csv.' }
+};
+$('note').onkeydown = e => {
+  if (e.key === 'Escape') $('note').blur();
+  if (e.key === 'Enter') { keep(); $('note').blur(); if (P[at].verdict) move(1) }
+};
+addEventListener('keydown', e => {
+  if (!T || e.metaKey || e.ctrlKey || e.altKey || $('fit').open || /INPUT|SELECT/.test(e.target.tagName)) return;
+  const act = { ArrowRight: () => move(1), ArrowLeft: () => move(-1), ArrowDown: () => row(1), ArrowUp: () => row(-1),
+    g: () => judge('good'), f: () => judge('flag'), n: () => $('around').click() }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  if (act) { e.preventDefault(); act() }
+});
+let ratio = devicePixelRatio;
+addEventListener('resize', () => { if (T && ratio !== devicePixelRatio) { ratio = devicePixelRatio; show() } });
+
+(async () => {
+  T = await (await fetch('state.json')).json(); P = T.photos;
+  ppi = +recall('qa-ppi') || T.screen || 96 * devicePixelRatio;
+  $('file').textContent = `${T.name}, ${T.picture}`;
+  document.title = `Final check: ${T.name}`;
+  const open = P.filter(p => !p.verdict).length;
+  if (open && open < P.length / 2) $('show').value = 'open';  // after a swap, only the new ones are left
+  const last = P.findIndex(p => p.id === recall('qa-at-' + T.name + T.picture));
+  at = last >= 0 && wanted(P[last]) ? last : Math.max(0, P.findIndex(p => !p.verdict));
+  picture = new Image(); picture.onload = map; picture.src = 'map.jpg';
+  show();
+})().catch(e => $('msg').textContent = `Could not open the print: ${e.message}`);
+}
+</script>
+</body>
+</html>

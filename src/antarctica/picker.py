@@ -8,6 +8,7 @@ import io
 import json
 import re
 import threading
+from contextlib import suppress
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -126,32 +127,58 @@ def ids_in(value):
     return value
 
 
+class Handler(BaseHTTPRequestHandler):
+    """Answers this computer only. Pages fill in `get` and `post`."""
+
+    def reply(self, body, kind="application/json", status=200):
+        if not isinstance(body, bytes):
+            body = json.dumps(body).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def local(self):
+        here = self.server.server_address[1]
+        if self.headers.get("Host") in (f"localhost:{here}", f"127.0.0.1:{here}"):
+            return True
+        self.reply({"error": "local use only"}, status=403)
+        return False
+
+    def do_GET(self):
+        if self.local():
+            with suppress(BrokenPipeError, ConnectionResetError):  # the page moved on
+                self.get(self.path.split("?")[0])
+
+    def do_POST(self):
+        if not self.local():
+            return
+        try:
+            if self.headers.get("Content-Type") != "application/json":
+                raise ValueError("expected JSON")
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+            if self.post(self.path, body) is False:
+                return self.reply({"error": "not found"}, status=404)
+            self.reply({"ok": True})
+        except (ValueError, KeyError, AttributeError, TypeError, OSError) as e:
+            self.reply({"error": str(e)}, status=400)
+
+    def log_message(self, *args):
+        pass
+
+
+def serving(handler, port):
+    return ThreadingHTTPServer(("127.0.0.1", port), handler)
+
+
 def serve(project, port=8001, **search):
+    page = project.page("picker.html")
     picker = Picker(project, **search)
-    page = project.web / "picker.html"
 
-    class Handler(BaseHTTPRequestHandler):
-        def reply(self, body, kind="application/json", status=200):
-            if not isinstance(body, bytes):
-                body = json.dumps(body).encode()
-            self.send_response(status)
-            self.send_header("Content-Type", kind)
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            self.wfile.write(body)
-
-        def local(self):
-            here = self.server.server_address[1]
-            if self.headers.get("Host") in (f"localhost:{here}", f"127.0.0.1:{here}"):
-                return True
-            self.reply({"error": "local use only"}, status=403)
-            return False
-
-        def do_GET(self):
-            if not self.local():
-                return
-            path = self.path.split("?")[0]
+    class Pages(Handler):
+        def get(self, path):
             photo = re.fullmatch(r"/photo/([A-Z0-9]{8,24})\.png", path)
             if path == "/":
                 self.reply(page.read_bytes(), "text/html; charset=utf-8")
@@ -166,28 +193,16 @@ def serve(project, port=8001, **search):
             else:
                 self.reply({"error": "not found"}, status=404)
 
-        def do_POST(self):
-            if not self.local():
-                return
-            try:
-                if self.headers.get("Content-Type") != "application/json":
-                    raise ValueError("expected JSON")
-                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
-                if self.path == "/search":
-                    picker.start_search([ids_in(i) for i in body["ids"]])
-                elif self.path == "/stop":
-                    picker.stopping.set()
-                elif self.path == "/swap":
-                    picker.swap({ids_in(a): ids_in(b) for a, b in body["pairs"].items()})
-                elif self.path == "/undo":
-                    picker.undo()
-                else:
-                    return self.reply({"error": "not found"}, status=404)
-                self.reply({"ok": True})
-            except (ValueError, KeyError, AttributeError, TypeError, OSError) as e:
-                self.reply({"error": str(e)}, status=400)
+        def post(self, path, body):
+            if path == "/search":
+                picker.start_search([ids_in(i) for i in body["ids"]])
+            elif path == "/stop":
+                picker.stopping.set()
+            elif path == "/swap":
+                picker.swap({ids_in(a): ids_in(b) for a, b in body["pairs"].items()})
+            elif path == "/undo":
+                picker.undo()
+            else:
+                return False
 
-        def log_message(self, *args):
-            pass
-
-    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    return serving(Pages, port)

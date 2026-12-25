@@ -9,6 +9,7 @@ is followed downwards; turned the other way, it is on the left and followed upwa
 """
 
 import csv
+import json
 import math
 import os
 import random
@@ -43,6 +44,8 @@ SEATINGS = 5  # arrangements tried; the softest is used
 STEPS = 5000  # tries for each photo
 APART = 200  # how much it matters that look-alikes aren't close, in brightness levels
 HEAT = 60.0  # how freely it accepts worse arrangements at first, in brightness levels
+CLUMP = 15  # how much it matters that photos with strong contrast are spread out, likewise
+LANE = 0.4  # how far a line may stray from the middle of its lane, as a share of its width
 SAME = 6  # partial lines that may end with the same photo
 TRIES = 30
 PREVIEW = 1000  # width of the picture on the progress page
@@ -161,11 +164,13 @@ def touching(boxes):
     return out
 
 
-def steps_at_seams(boxes, choices, fixed, down=1.0):
+def steps_at_seams(boxes, choices, fixed, down=1.0, fair=False):
     """How far tones step at each seam, for every pair of choices: [(slot, slot, table)].
 
     `choices[slot]` lists the edges of each photo, at each quarter turn, that could go there.
-    `down` is how much seams between rows count, next to those side by side.
+    `down` is how much seams between rows count, next to those side by side. `fair` counts
+    only how much better or worse a pair is than usual for those two. Otherwise photos with
+    strong edges, which match nothing well, end up at the rim, where there are fewer seams.
     """
     out = []
     for k, m, beside, i, j, share in touching(boxes):
@@ -177,6 +182,8 @@ def steps_at_seams(boxes, choices, fixed, down=1.0):
         table = np.zeros((len(a), len(b)), np.float32)
         for i in range(len(a)):
             table[i] = np.abs(a[i] - b).mean(1) * weight
+        if fair and k not in fixed and m not in fixed:
+            table += table.mean() - table.mean(0) - table.mean(1)[:, None]
         out.append((k, m, [array("f", row.tobytes()) for row in table]))  # small, as there are many
     return out
 
@@ -312,6 +319,7 @@ class Search:
         self.fits = [np.flatnonzero((v["level"] >= lows[r]) & (v["level"] <= highs[r]))
                      for r in range(self.rows)]
         self.room = {}
+        self.lane = None  # (middle, how far to either side), to keep lines apart
 
     def slack(self, slot):
         """(views that fit this slot's row, lowest, highest)"""
@@ -326,7 +334,8 @@ class Search:
     def inside(self, row, x):
         """Whether `x` is in the disc all the way down a row, with a little to spare."""
         far = max(abs(row * TILE - self.radius), abs((row + 1) * TILE - self.radius))
-        return np.abs(x) < math.sqrt(max(0, self.radius**2 - far**2)) - 20
+        ok = np.abs(x) < math.sqrt(max(0, self.radius**2 - far**2)) - 20
+        return ok & (np.abs(x - self.lane[0]) <= self.lane[1]) if self.lane else ok
 
     def leaves(self, slot, i, cy, way):
         """Where the line leaves a view placed in a slot."""
@@ -340,9 +349,12 @@ class Search:
                 return None if k in self.taken else k
 
     def rolls_near(self, slot, line=()):
-        """Rolls already used close to a slot, by other lines or this one."""
+        """Rolls that can't be used in a slot: used close by, or as often as is allowed."""
         rolls = [self.taken[m] for m in self.near[slot] if m in self.taken]
-        return rolls + [self.v["roll"][i] for m, i, _ in line if m in self.near[slot]]
+        here = [int(self.v["roll"][i]) for _, i, _ in line]
+        many = Counter([*self.taken.values(), *here])
+        return (rolls + [r for (m, _, _), r in zip(line, here) if m in self.near[slot]]
+                + [r for r, n in many.items() if n >= PER_ROLL])
 
     def best(self, way, start, banned):
         """The longest line from row `start`: [(slot, view, cy)]."""
@@ -493,9 +505,9 @@ def _set_up(search, paths, levels):
 
 
 def _follow(job):
-    way, start, beat, taken, free = job
+    way, start, beat, taken, free, lane = job
     search, crops, levels = _worker
-    search.taken, search.free = taken, free
+    search.taken, search.free, search.lane = taken, free, lane
     return follow(search, crops, levels, way, start, beat), way
 
 
@@ -506,7 +518,7 @@ def find_line(search, pool, workers, tried=lambda done, jobs: None):
     everything = len(jobs)
     while jobs:  # a few at a time, so that hopeless ones can be skipped
         now, jobs = jobs[:workers], jobs[workers:]
-        now = [(w, s, len(best), search.taken, search.free) for w, s in now
+        now = [(w, s, len(best), search.taken, search.free, search.lane) for w, s in now
                if search.rows - s > len(best)]
         for line, way in pool.map(_follow, now):
             if len(line) > len(best):
@@ -581,6 +593,48 @@ def add_line(picture, line, way, boxes, side):
         pen.line([((side / 2 + x) * k, y * k) for x, y in course(p, boxes[p.slot], way)], fill=RED, width=3)
 
 
+def lanes(count, side):
+    """[(middle, how far to either side)] for each line, from the middle of the circle out."""
+    if count == 1:
+        return [None]
+    wide = 0.94 * side / count  # the outermost ones would hardly fit otherwise
+    middles = [(n - (count - 1) / 2) * wide for n in range(count)]
+    return [(x, LANE * wide) for x in sorted(middles, key=abs)]
+
+
+def trim(rest, on_line, size, level, roll):
+    """Drop photos until `size` are left with those on lines, and no roll has too many.
+
+    `on_line` is {photo: brightness as shown}; `rest` are the others.
+    """
+    rest = list(rest)
+    many = Counter(map(roll, [*rest, *on_line]))
+    extra = len(rest) + len(on_line) - size
+
+    def drop(options, near):
+        out = min(options, key=lambda i: abs(level[i] - near))
+        rest.remove(out)
+        many[roll(out)] -= 1
+
+    for i, near in on_line.items():
+        while extra > 0 and many[roll(i)] > PER_ROLL and (own := [q for q in rest if roll(q) == roll(i)]):
+            drop(own, near)
+            extra -= 1
+    new = [near for i, near in on_line.items() if i not in level] or [128]
+    for n in range(extra):  # the photo nearest in brightness to one that came in
+        drop(rest, new[n % len(new)])
+    return rest
+
+
+def contrast(images, rows):
+    """How much contrast each photo has next to others in its row: 0 is usual, 1 is strong."""
+    a = np.log([np.asarray(im.resize((60, 60), Image.BOX)).std() + 2 for im in images])
+    for r in set(rows):
+        at = np.array(rows) == r
+        a[at] = (a[at] - a[at].mean()) / (a[at].std() + 1e-6)
+    return a.clip(-2, 2)
+
+
 def experiment(project, count=4, down=1.0, say=print):
     """Put `count` lines into a copy of the circle in this folder: out/vertical.png.
 
@@ -633,12 +687,14 @@ def _experiment(project, count, down, say, progress):
     chance = by_chance(search)
     lines, workers = [], max(1, (os.cpu_count() or 2) // 2)
     with ProcessPoolExecutor(workers, initializer=_set_up, initargs=(search, names, levels)) as pool:
-        for n in range(count):
+        for n, lane in enumerate(lanes(count, side)):
+            search.lane = lane
             progress.show("Join them up", n, count, "lines found", "The first ones take longest")
             line, way = find_line(search, pool, workers, lambda done, jobs: progress.hint(
                 f"Line {n + 1}: tried {done} of {jobs} places to start"))
             if len(line) < 3:
-                break
+                say(f"Line {n + 1}: nothing found in its lane")
+                continue
             lines.append((line, way))
             add_line(picture, line, way, boxes, side)
             progress.picture(picture)
@@ -686,20 +742,18 @@ def finish(project, base, rows, boxes, level, lines, names, v, kept, side, edge,
     used = {names[v["photo"][p.view]].stem for p, _, _ in on_line.values()}
     rest = sorted((i for i in base if i not in used), key=lambda i: -level[i])
     roll = lambda i: rolls.get(i, i)
-    many = Counter(map(roll, [*rest, *used]))
-    for p, _, _ in on_line.values():  # make room: drop the photo nearest in brightness
-        if len(rest) > len(base) - len(on_line):
-            here = brightness(p.image)
-            own = roll(names[v["photo"][p.view]].stem)  # from the same roll, if it has too many now
-            over = [i for i in rest if roll(i) == own] if many[own] > PER_ROLL else []
-            rest.remove(out := min(over or rest, key=lambda i: abs(level[i] - here)))
-            many[roll(out)] -= 1
+    shown = {names[v["photo"][p.view]].stem: brightness(p.image) for p, _, _ in on_line.values()}
+    rest = trim(rest, shown, len(base), level, roll)
     names_by_id = {p.stem: p for p in names}
     standing = {k: upright(p, way) for k, (p, way, _) in on_line.items()}
     photos_in = [*rest, *used]
     number = {i: n for n, i in enumerate(photos_in)}
     alike = likeness([signature(kept[i] if i in kept else kept.setdefault(i, load(names_by_id[i])))
                       for i in photos_in], [roll(i) for i in photos_in]) * APART
+    row_of = {names[v["photo"][p.view]].stem: rows[k] for k, (p, _, _) in on_line.items()}
+    row_of |= dict(zip(rest, (r for k, r in enumerate(rows) if k not in on_line)))
+    strong = contrast([kept[i] for i in photos_in], [row_of[i] for i in photos_in])
+    alike += np.outer(strong, strong) * CLUMP
     choices, seated, start = [None] * len(base), [None] * len(base), 0
     for r in range(rows[-1] + 1):
         empty = [k for k, q in enumerate(rows) if q == r and k not in on_line]
@@ -715,7 +769,7 @@ def finish(project, base, rows, boxes, level, lines, names, v, kept, side, edge,
         choices[k] = [edges(image, boxes[k].w)]
     who = [[number[names[v["photo"][on_line[k][0].view]].stem]] if k in on_line
            else [number[i] for i in seated[k]] for k in range(len(base))]
-    order = softest(rows, set(on_line), steps_at_seams(boxes, choices, set(on_line), down),
+    order = softest(rows, set(on_line), steps_at_seams(boxes, choices, set(on_line), down, True),
                     (who, [array("f", row.astype(np.float32).tobytes()) for row in alike], near))
     now = [who[k][c // 4] for k, c in enumerate(order)]
     close = [(k, m) for k, m, *_ in touching(boxes) if roll(photos_in[now[k]]) == roll(photos_in[now[m]])]
@@ -745,6 +799,11 @@ def finish(project, base, rows, boxes, level, lines, names, v, kept, side, edge,
         out = csv.writer(f)
         out.writerow(["line", "row", "entity_id", "zoom", "brightness", "x_in", "x_out"])
         out.writerows(table)
+
+    where = {"tile": TILE, "edge": edge, "dpi": dpi, "frames": [p.stem for p in paths],
+             "lines": {row[2]: row[0] for row in table},
+             "ways": [way for _, way in lines]}
+    (project.out / "vertical.json").write_text(json.dumps(where, indent=1) + "\n")
 
     # The same picture with the lines drawn on it, to see where they go.
     k, pad = 2400 / art.width, (art.width - side) // 2

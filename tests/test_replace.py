@@ -27,6 +27,8 @@ def scan(value, seed=0):
     rng = np.random.default_rng(seed)
     coarse = Image.fromarray(rng.integers(0, 60, (12, 12), dtype=np.uint8)).resize((643, 635), Image.BICUBIC)
     photo = np.asarray(coarse).astype(float)
+    fine = rng.normal(0, 8, (215, 215)).repeat(3, 0).repeat(3, 1)  # or it would look blurry
+    photo += fine[: photo.shape[0], : photo.shape[1]]
     a = np.zeros((723, 800), np.uint8)
     a[37:672, 103:746] = (photo - photo.mean() + value).clip(0, 255)
     a[688:] = 255
