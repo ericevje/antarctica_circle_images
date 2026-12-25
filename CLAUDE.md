@@ -17,12 +17,12 @@ uv run antarctica build
 previews) -> `crop.py` -> `checks.py` -> `circle.py` -> `mask.py`, with `build.py`
 tying crop and circle together. `interest.py` scores photos; `select.py` (new
 photos) and `replace.py` (swaps, `refine`) both use it. `replace.py` finds and swaps frames; `picker.py`
-serves it to `web/picker.html`. `qa.py` serves the final check (`web/qa.html`), cut from the finished print, and `mend.py` replaces what was flagged there, in place, in a circle with lines. `project.py` owns paths and the frame lists, and
-`pool.py` the frames already measured. `make.py` runs all of it unattended
-and verifies the print, and `progress.py` shows how far it is; `gather.py` searches and chooses for it and for `sample`.
+serves it to `web/picker.html`. `qa.py` serves the final check (`web/qa.html`), cut from the finished print, and `replace_all` in `replace.py` (plain circle) or `mend.py` (circle with lines) replaces what was flagged there, in place. `project.py` owns paths and the frame lists, and
+`pool.py` the frames already measured. `make.py` runs all of it: search, choose, build, verify,
+the look at every photo (`review`), then lines, and `progress.py` shows how far it is; `gather.py` searches and chooses for it and for `sample`.
 `lines.py` finds a coast or ridge in a
-photo and `runs.py` joins photos along them; `vertical.py` runs lines down
-through the gradient. All are experiments, not used by `build`.
+photo; `vertical.py` runs lines down through the gradient, as the last step of `make`. `runs.py`
+joins photos along lines in rows, an experiment.
 `scans.py` lists and downloads full scans
 through the M2M API, and, with a token, does the random
 searching for `make` and `sample`. Tests never touch the network.
@@ -43,8 +43,12 @@ searching for `make` and `sample`. Tests never touch the network.
 - `web/picker.html` also works as a plain page beside `state.json` and `circle.jpg`,
   where it can only mark photos and copy the list.
 - Entity IDs become file names, so they must match `ENTITY_ID` in `project.py`.
-- The pipeline must run without anyone, Claude included, looking at photos or judging
-  results. If a step needs judgment, turn it into a check in `checks.py` or `make.verify`.
+- The final check in `make` is the user's: it waits for them, before the lines are drawn. Claude must
+  not give verdicts for them. Everything else must run without anyone looking at photos or judging
+  results, and `--no-qa` must too. If a step needs judgment, turn it into a check in `checks.py` or `make.verify`.
+- After that check, lines use only photos in the circle, so nothing unseen gets in.
+- Replacements: at most `CLOSE` (10) brightness levels off. Never settle for a worse match:
+  `gather.stock` searches the archive for new photos. Any step may do that.
 - `VX` IDs are slates, maps and logbooks (all 49 in `rejected.csv`). `is_photo` drops them,
   along with a few real photos. A few slates lack the `VX`; `gather.spoiled` catches some by
   dropping rolls whose film edge shows.

@@ -11,7 +11,7 @@ from collections import Counter, deque
 
 from PIL import Image
 
-STEPS = ["Check photos", "Search", "Choose", "Build", "Verify"]
+STEPS = ["Check photos", "Search", "Choose", "Build", "Verify", "Final check"]
 LATEST = 12  # photos shown on the page
 
 PAGE = """<!doctype html><html lang="en"><meta charset="utf-8">{refresh}

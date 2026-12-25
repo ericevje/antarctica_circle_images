@@ -45,19 +45,19 @@ def test_plan_for_the_print():
 
 
 def test_make_from_nothing(usgs, tmp_path, capsys):
-    cli.main(["--root", str(tmp_path), "make", "2", "--dpi", "100"])
+    cli.main(["--root", str(tmp_path), "make", "2", "--dpi", "100", "--no-qa", "--lines", "0"])
     out = capsys.readouterr().out
     assert "FAILED" not in out and out.count("  ok ") == 11
     frames = read_frames(Project(tmp_path).manifest)
     assert len(frames) == make.plan(2, 100)[0]
     assert not any(int(f.entity_id[4:10]) % 10 == 0 for f in frames)  # no blank ones
-    cli.main(["--root", str(tmp_path), "make", "2", "--dpi", "100"])  # again: nothing to find
+    cli.main(["--root", str(tmp_path), "make", "2", "--dpi", "100", "--no-qa", "--lines", "0"])  # again: nothing to find
     assert read_frames(Project(tmp_path).manifest) == frames
 
 
 def test_make_says_when_photos_run_out(usgs, tmp_path):
     with pytest.raises(SystemExit, match="more --pages"):
-        cli.main(["--root", str(tmp_path), "make", "2", "--dpi", "100", "--pages", "5"])
+        cli.main(["--root", str(tmp_path), "make", "2", "--dpi", "100", "--no-qa", "--lines", "0", "--pages", "5"])
 
 
 def test_make_gives_up_when_usgs_is_down(usgs, tmp_path, monkeypatch):
@@ -65,7 +65,7 @@ def test_make_gives_up_when_usgs_is_down(usgs, tmp_path, monkeypatch):
         raise OSError("no network")
     monkeypatch.setattr(ee, "random_frames", down)
     with pytest.raises(SystemExit, match="no network"):
-        cli.main(["--root", str(tmp_path), "make", "2", "--dpi", "100"])
+        cli.main(["--root", str(tmp_path), "make", "2", "--dpi", "100", "--no-qa", "--lines", "0"])
 
 
 @pytest.mark.parametrize("damage, what", [
@@ -73,7 +73,7 @@ def test_make_gives_up_when_usgs_is_down(usgs, tmp_path, monkeypatch):
     (lambda a: a[:-9, :-9], "size"), (lambda a: 255 - a, "margin")])
 def test_verify_catches_a_bad_print(usgs, tmp_path, damage, what):
     p = Project(tmp_path)
-    make.make(p, 2, 100, say=lambda s: None)
+    make.make(p, 2, 100, say=lambda s: None, look=False, lines=0)
     path = p.out / "circle.png"
     a = np.asarray(Image.open(path))
     Image.fromarray(damage(a).copy()).save(path, dpi=(100, 100))

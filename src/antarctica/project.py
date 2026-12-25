@@ -61,6 +61,16 @@ class Project:
                       if p.suffix.lower() in IMAGE_TYPES and not p.name.startswith("."))
 
 
+def approved(project):
+    """IDs of photos someone looked at in the final check and found good."""
+    path = project.root / "qa.csv"
+    if not path.exists():
+        return set()
+    with open(path, newline="") as f:
+        marks = [(r["entity_id"], r["verdict"]) for r in csv.DictReader(f)]
+    return {i for i, verdict in marks if verdict == "good"} - {i for i, verdict in marks if verdict == "flag"}
+
+
 def read_frames(path):
     if not path.exists():
         return []

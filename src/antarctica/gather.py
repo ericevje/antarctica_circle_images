@@ -2,6 +2,7 @@
 
 import os
 import shutil
+import time
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 
@@ -10,9 +11,15 @@ from .build import crops, looks, read_layout
 from .checks import problem
 from .crop import crop_frame, load_grey
 from .pool import is_plain, read_pool, write_pool
-from .project import read_frames, write_frames
+from .project import approved, read_frames, write_frames
 from .replace import measure, score
+from .scans import M2MError, photo_search
 from .select import BINS, PER_ROLL, pick_even, tone
+
+ROUND = 10  # archive pages to search at a time
+CLOSE = 10  # how far a replacement may be from the photo it replaces, in brightness levels
+CHOICES = 3  # replacements to have for each gap, so that the best can be picked
+EXTRA = 3  # rounds to go on for more choices, once every gap has one
 
 
 def taken(project):
@@ -141,6 +148,110 @@ def search(project, pages, per_page, say=print, find=None, seen=None):
         keep(project, pool, frame, say, seen)
 
 
+def look_further(project, n, per_page, short, find, done, say=print, seen=None):
+    """One round of `n` searches: mostly on rolls that gave good photos of the tones that are
+    `short`, the rest at random."""
+    near = getattr(find, "near", None)
+    seeds = good_rolls(project, short, done)[: n - n // 5] if near else []
+    if seeds:
+        look_near(project, seeds, per_page, near, done, say, seen)
+    search(project, n - len(seeds), per_page, say, find, seen)
+
+
+def spares(project, inside):
+    """Good photos with room on their roll that aren't in the picture: {ID: Measured}."""
+    pool = read_pool(project.pool)
+    rolls = Counter(pool[i].frame.roll for i in inside if i in pool)
+    return {m.frame.entity_id: m for m in usable(project)
+            if m.frame.entity_id not in inside and m.look and m.detail is not None
+            and not is_plain(m) and rolls[m.frame.roll] < PER_ROLL}
+
+
+def match(gaps, spare, rolls=(), keep_off=None, options=1):
+    """Share `spare` photos out over gaps: {gap: [Measured, closest first]}.
+
+    `gaps` is {gap: brightness}. None is further off than CLOSE, no photo goes to two gaps,
+    no roll goes over PER_ROLL (`rolls` lists those of the photos staying), and a gap gets
+    nothing from the rolls in `keep_off[gap]`, which its neighbors are from.
+    """
+    keep_off, many = keep_off or {}, Counter(rolls)
+    fits = {k: sorted((m for m in spare.values() if abs(m.brightness - level) <= CLOSE
+                       and m.frame.roll not in keep_off.get(k, ())),
+                      key=lambda m: abs(m.brightness - level)) for k, level in gaps.items()}
+    got, used = {k: [] for k in gaps}, set()
+    for n in range(options):
+        for k in sorted(gaps, key=lambda k: len(fits[k])):
+            for m in fits[k]:
+                if m.frame.entity_id not in used and many[m.frame.roll] < PER_ROLL:
+                    got[k].append(m)
+                    used.add(m.frame.entity_id)
+                    many[m.frame.roll] += n == 0  # only one of the choices will be used
+                    break
+    return got
+
+
+def finish_measuring(project, gaps, say=print):
+    """Look again at photos close to a gap that were measured before every check existed."""
+    pool = read_pool(project.pool)
+    old = [m.frame for m in usable(project) if (m.detail is None or not m.look) and not is_plain(m)
+           and any(abs(m.brightness - level) <= CLOSE for level in gaps.values())]
+    if old:
+        say(f"  measuring {len(old)} photos found before")
+    for frame in old:
+        try:
+            pool[frame.entity_id] = measure(project, frame)
+        except (OSError, ValueError) as e:
+            say(f"  skipped {frame.entity_id}: {e}")
+    if old:
+        write_pool(project.pool, pool)
+
+
+def stock(project, gaps, inside, pages=300, per_page=3, say=print, seen=None, show=None, keep_off=None):
+    """Search the archive until every gap has photos close to it in brightness.
+
+    `gaps` is {gap: brightness}, `inside` the IDs that stay in the picture. Goes on until
+    each gap has one, or `pages` run out, and a little longer to have some choice. Returns
+    the gaps that still have none.
+    """
+    inside, done = set(inside), set()
+
+    def look():
+        pool = read_pool(project.pool)
+        return match(gaps, spares(project, inside), [pool[i].frame.roll for i in inside if i in pool],
+                     keep_off, CHOICES)
+
+    finish_measuring(project, gaps, say)
+    got = look()
+    empty = lambda: [k for k in gaps if not got[k]]
+    if pages <= 0 or all(len(g) == CHOICES for g in got.values()):
+        return empty()
+    with photo_search(project.root, say) as find:
+        best, dry, failures = sum(map(len, got.values())), 0, 0
+        while pages > 0 and any(len(g) < CHOICES for g in got.values()):
+            if not empty() and dry >= EXTRA:
+                break
+            if show:
+                show(len(gaps) - len(empty()), len(gaps), pages)
+            n = min(ROUND, pages)
+            short = {tone(max(0, min(255, gaps[k] + d))) for k, g in got.items()
+                     if len(g) < (CHOICES if not empty() else 1) for d in (-CLOSE / 2, CLOSE / 2)}
+            try:
+                look_further(project, n, per_page, short, find, done, say, seen)
+                failures = 0
+            except (OSError, M2MError) as e:
+                failures += 1
+                if failures == 3:
+                    raise
+                say(f"USGS did not answer ({e}). Trying again in a minute.")
+                time.sleep(60)
+                continue
+            pages -= n
+            got = look()
+            now = sum(map(len, got.values()))
+            best, dry = max(best, now), 0 if now > best else dry + 1
+    return empty()
+
+
 def usable(project, darkest=0, brightest=255):
     """Measured photos that could be added."""
     skip, pool = taken(project), read_pool(project.pool)
@@ -179,8 +290,9 @@ def weed(project, say=print):
     avoid, rolls = spoiled(pool), {}
     bad = {f.entity_id: found.get(f.entity_id) or "border on its roll" for f in frames
            if found.get(f.entity_id) or f.roll in avoid}
+    liked = approved(project)  # someone's eyes beat the check, which takes a good photo now and then
     bad |= {f.entity_id: "plain" for f in frames
-            if f.entity_id not in bad and f.entity_id in pool and is_plain(pool[f.entity_id])}
+            if f.entity_id not in bad and f.entity_id not in liked and f.entity_id in pool and is_plain(pool[f.entity_id])}
     for f in frames:
         if f.entity_id not in bad:
             rolls.setdefault(f.roll, []).append(f.entity_id)

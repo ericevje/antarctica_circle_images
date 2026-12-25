@@ -57,9 +57,9 @@ def cmd_sample(project, a):
 
 
 def cmd_make(project, a):
-    """Find photos, build the circle and check it, with nothing to do by hand."""
-    results = make(project, a.inches, a.dpi, a.pages, a.per_page)
-    print(project.out / "circle.png")
+    """Find photos, build the circle, have it checked, and draw lines down it."""
+    results = make(project, a.inches, a.dpi, a.pages, a.per_page, look=not a.no_qa, lines=a.lines, port=a.port)
+    print(project.out / ("vertical.png" if any(what == "lines" for what, _, _ in results) else "circle.png"))
     for what, passed, detail in results:
         print(f"  {'ok    ' if passed else 'FAILED'} {what}: {detail}")
     if not all(passed for _, passed, _ in results):
@@ -189,7 +189,7 @@ def cmd_qa(project, a):
 
 def cmd_mend(project, a):
     """Replace the photos flagged in the final check of a circle with lines."""
-    done, left = mend(project, a.ids)
+    done, left = mend(project, a.ids, pages=a.pages)
     for old, new, _ in done:
         print(f"  {old} -> {new}")
     print(f"Replaced {len(done)}. Check just those with `antarctica qa`.")
@@ -324,12 +324,15 @@ def parser():
     p.add_argument("--darkest", type=float, default=0, help="skip photos darker than this (0-255)")
     p.add_argument("--brightest", type=float, default=255, help="skip photos brighter than this")
 
-    p = command("make", cmd_make, "make a circle of a given size from start to finish, and check it")
+    p = command("make", cmd_make, "make a circle of a given size from start to finish")
     p.add_argument("inches", type=float, help="width of the circle")
     p.add_argument("--dpi", type=int, default=300, help="print resolution")
     p.add_argument("--pages", type=int, default=1500, help="most archive pages to search")
     p.add_argument("--per-page", type=int, default=3,
                    help="photos to try from each page; fewer means more variety, but slower")
+    p.add_argument("--no-qa", action="store_true", help="don't wait for someone to look at every photo")
+    p.add_argument("--lines", type=int, help="lines to run down the circle (default: one per five rows; 0 for none)")
+    p.add_argument("--port", type=int, default=8002, help="where to open the page for looking at photos")
 
     command("sheet", cmd_sheet, "make a contact sheet for spotting bad frames")
 
@@ -339,7 +342,7 @@ def parser():
     def search_options(p):
         p.add_argument("--options", type=int, default=4, help="choices to find for each photo")
         p.add_argument("--tolerance", type=float, default=10, help="allowed brightness difference")
-        p.add_argument("--pages", type=int, default=8, help="most archive pages to search")
+        p.add_argument("--pages", type=int, default=40, help="most archive pages to search")
 
     p = command("pick", cmd_pick, "choose photos to replace, by clicking on the circle")
     p.add_argument("--port", type=int, default=8001)
@@ -352,6 +355,7 @@ def parser():
 
     p = command("mend", cmd_mend, "replace photos flagged in qa, in a circle with lines; the rest stay put")
     p.add_argument("ids", nargs="*", metavar="ID", help="default: everything flagged in qa.csv")
+    p.add_argument("--pages", type=int, default=300, help="most archive pages to search for new photos")
 
     p = command("replace", cmd_replace, "find a replacement for photos and swap it in")
     p.add_argument("ids", nargs="+", metavar="ID")
@@ -393,7 +397,7 @@ def parser():
     p.add_argument("--rows", type=int, default=3)
     p.add_argument("--length", type=int, default=10, help="photos in each row")
 
-    p = command("vertical", cmd_vertical, "experiment: run lines down the circle, light to dark")
+    p = command("vertical", cmd_vertical, "run lines down the circle, light to dark, on their own")
     p.add_argument("--count", type=int, default=4, help="how many lines")
     p.add_argument("--down", type=float, default=1.0, metavar="WEIGHT",
                    help="how much seams between rows count, next to side by side (0 ignores them)")

@@ -24,7 +24,18 @@ uv run antarctica --root prints/600dpi make 36 --dpi 600
 
 This works out how many photos a 36 in circle needs at 600 dpi (1,257), searches the
 archive until it can fill every tone from black to white, picks the most interesting of
-each, builds the circle and checks it. Nothing needs looking at or deciding on the way.
+each, builds the circle and checks it. It then opens a page for you to look at every photo
+(see Final check) and waits. Flagged photos are replaced where they are, and you look at just the new ones.
+Once every photo is good, it runs lines down the circle (see Lines down the circle), using only photos you
+have seen: `out/vertical.png`. The circle without lines stays in `out/circle.png`.
+
+A replacement is never more than 10 brightness levels from the photo it replaces. If no photo found before
+is that close, `make` searches the archive until one is. If it reaches `--pages` searches first, it stops
+before the lines and says which photos are left; running it again searches further.
+
+`--no-qa` skips the look, so that nobody is needed. Lines may then use photos from outside the
+circle too. `--lines 8` sets how many lines (0 for none).
+
 It ends with a list of checks (size, resolution, repeats, slates, placement, sharpness,
 gradient, margin, neighbors, vignetting, features) and an error if any fail. It also looks again at photos already in the circle, and
 replaces any that no longer pass. A large print takes a few hours, because
@@ -37,7 +48,7 @@ command again carries on. `--root` keeps each print in its own folder.
 
 | Command | What it does |
 |---|---|
-| `make 36` | Does everything for a circle 36 in wide: finds photos, builds, checks |
+| `make 36` | Does everything for a circle 36 in wide: finds photos, builds, checks, waits for your look, draws lines |
 | `fetch` | Downloads any photo in `frames.csv` that isn't here yet |
 | `build` | Crops, sorts by brightness and arranges the circle |
 | `score` | Ranks the photos by how interesting they are: `out/interest.png` and `.csv` |
@@ -88,6 +99,8 @@ has measured before (`pool.csv`), then random pages of the archive, which take a
 uv run antarctica --root prints/600dpi-lines qa       # http://localhost:8002
 ```
 
+`make` opens this page before it draws the lines. It can also be opened on its own, for any print.
+
 Steps through every photo of a finished print, at the size it prints and at twice that. The
 photos are cut from the print file itself. **Show neighbors** adds the photos around it, and
 clicking one goes there. Mark each as good or flag it with a note; verdicts are saved in
@@ -101,9 +114,8 @@ It opens `out/vertical.png` if there is one, or else `out/circle.png` (`--pictur
 uv run antarctica --root prints/600dpi-lines mend
 ```
 
-Replaces the flagged photos of a circle with lines, using good photos already measured.
-Nothing else moves, and `qa` then opens on just the new ones. Each replacement is as close in
-brightness as the spares allow, which near the top can be 40 levels off. A line may break where
+Replaces photos flagged after the lines were drawn. Nothing else moves, and `qa` then opens on just
+the new ones. New photos are fetched if none found before is within 10 brightness levels. A line may break where
 no photo carries it on; `vertical-guide.png` is redrawn to show it.
 
 ### Adding photos
@@ -138,7 +150,7 @@ Neighbors on a film roll look alike, so no more than 6 photos come from one roll
 3 from each page of the archive. `make` also keeps photos from the same roll, and others
 that look alike, away from each other; `build --order apart` does the same.
 
-### Long lines (an experiment)
+### Lines
 
 ```bash
 uv run antarctica --root prints/lines-test lines
@@ -153,9 +165,12 @@ line with 1,000 random arrangements. It doesn't change a circle yet.
 uv run antarctica --root prints/vertical-test vertical --count 4
 ```
 
-Runs lines down the circle instead, from bright rows to dark. Every photo on a line stays
+#### Lines down the circle
+
+`make` does this last. The command draws them on their own. They run from bright rows to dark. Every photo on a line stays
 within 10 levels of its row, so the gradient holds. Each line keeps to its own lane, to spread them out. It starts from the `circle.json` and
-photos in that folder, and may also use anything in its `data/candidates`. The result is
+photos in that folder, and on its own may also use anything in its `data/candidates`. An earlier picture with
+lines is moved to `out/lines-1`, not overwritten. The result is
 `out/vertical.png`; `out/vertical-guide.png` shows where the lines go.
 `out/progress.html` shows the circle while it runs, with each line drawn on as it is found.
 

@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 from PIL import Image, ImageFilter
 
-from antarctica import mend, qa
+from antarctica import gather, mend, qa
 from antarctica import vertical as v
 from antarctica.checks import detail
 from antarctica.pool import BLURRY, Measured, is_plain, read_pool, write_pool
@@ -77,6 +77,7 @@ def any_file(monkeypatch):
     def load(path):
         return Image.open(path.with_suffix(".png")).convert("L")
     monkeypatch.setattr(mend, "load", load)
+    monkeypatch.setattr(gather, "photo_search", lambda *a: pytest.fail("tried to search the archive"))
 
 
 def test_only_flagged_photos_change(lined, monkeypatch):
@@ -87,7 +88,7 @@ def test_only_flagged_photos_change(lined, monkeypatch):
     for k in range(20):
         check.mark(k, "flag" if k in (5, 9) else "good")
     before = np.asarray(Image.open(p.out / "vertical.png"))
-    done, left = mend.mend(p, say=lambda s: None)
+    done, left = mend.mend(p, say=lambda s: None, pages=0)
     assert left == [] and [(old, k) for old, _, k in done] == [(ids[5], 5), (ids[9], 9)]
     after = qa.Check(p)
     states = after.state()["photos"]
@@ -110,9 +111,19 @@ def test_gaps_without_a_match_are_left_alone(lined):
     before = (p.out / "vertical.json").read_text()
     for f in p.originals.glob("*.png"):
         f.with_suffix(".jpg").write_bytes(b"")
-    done, left = mend.mend(p, [ids[4]], say=lambda s: None)
+    done, left = mend.mend(p, [ids[4]], say=lambda s: None, pages=0)
     assert done == [] and left == [ids[4]]
     assert json.loads((p.out / "vertical.json").read_text())["frames"] == json.loads(before)["frames"]
+
+
+def test_a_far_off_spare_is_not_used(lined):
+    p, ids, _ = lined
+    for f in [*p.originals.glob("*.png"), *p.candidates.glob("*.png")]:
+        f.with_suffix(".jpg").write_bytes(b"")
+    pool = read_pool(p.pool)
+    level = pool[ids[4]].brightness
+    write_pool(p.pool, {i: m for i, m in pool.items() if i in ids or abs(m.brightness - level) > mend.CLOSE})
+    assert mend.mend(p, [ids[4]], say=lambda s: None, pages=0) == ([], [ids[4]])
 
 
 def test_map_leaves_a_gap_where_a_line_breaks(lined, monkeypatch):

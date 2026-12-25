@@ -166,7 +166,7 @@ def test_make_shows_progress_without_searching(archive, monkeypatch):
     monkeypatch.setattr(make, "plan", lambda inches, dpi: (20, 40))
     monkeypatch.setattr(make, "build", lambda *a, **k: None)
     monkeypatch.setattr(make, "verify", lambda *a: [("size", True, "")])
-    make.make(p, 2, 100, pages=0, say=steps.append)
+    make.make(p, 2, 100, pages=0, say=steps.append, look=False, lines=0)
     assert [s for s in steps if s.startswith("Choose") and "20/20" in s]
     assert "20 of 20" not in p.out.joinpath("progress.html").read_text()  # it went on to the end
     assert "Done." in p.out.joinpath("progress.html").read_text()

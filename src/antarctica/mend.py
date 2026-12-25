@@ -1,8 +1,8 @@
 """Replaces photos flagged in the final check of a circle with lines, where they are.
 
-They are filled from good photos measured before, and nothing else in the print moves. Each
-new photo is about as bright as the old one, so the gradient holds, and is turned to suit its
-neighbors. On a line, one that carries the line on is used if there is one.
+Nothing else in the print moves. Each new photo is about as bright as the old one, so the
+gradient holds, and is turned to suit its neighbors. If no good photo measured before is close
+enough, new ones are fetched. On a line, one that carries the line on is used if there is one.
 """
 
 import csv
@@ -17,13 +17,13 @@ from .apart import likeness, nearby, signature
 from .checks import detail
 from .circle import disc_rows, draw, slots
 from .crop import brightness
-from .gather import usable
+from .gather import CLOSE, spares, stock
 from .pool import BLURRY, is_plain, read_pool
 from .project import read_frames, write_frames
 from .runs import GAP, TILE, TONE, TURN, load
 from .select import PER_ROLL
 
-NEAR = (7, 14, 28, 256)  # how far a new photo may be from the old one, in brightness levels: closest first
+NEAR = (CLOSE / 2, CLOSE)  # how far a new photo may be from the old one, in brightness levels: closest first
 
 
 def flagged(project):
@@ -34,15 +34,6 @@ def flagged(project):
     with open(path, newline="") as f:
         return [r["entity_id"] for r in csv.DictReader(f)
                 if r["picture"] == "vertical" and r["verdict"] == "flag"]
-
-
-def spares(project, inside):
-    """Good photos with room on their roll that aren't in the picture: {ID: Measured}."""
-    pool = read_pool(project.pool)
-    rolls = Counter(pool[i].frame.roll for i in inside if i in pool)
-    return {m.frame.entity_id: m for m in usable(project)
-            if m.frame.entity_id not in inside and m.look and m.detail is not None
-            and not is_plain(m) and rolls[m.frame.roll] < PER_ROLL}
 
 
 class Picture:
@@ -240,8 +231,8 @@ def fill(pic, gaps, options, crops, rolls):
     return {k: (names[n - len(shown)], q) for k, (n, q) in now.items()}
 
 
-def mend(project, ids=None, say=print):
-    """Replace flagged photos. Returns ([(old ID, new ID, slot)], IDs still in place)."""
+def mend(project, ids=None, say=print, pages=300):
+    """Replace flagged photos, searching up to `pages` of the archive for ones that suit. Returns ([(old ID, new ID, slot)], IDs still in place)."""
     pic = Picture(project)
     ids = [i for i in (ids or flagged(project)) if i in pic.ids]
     if not ids:
@@ -277,6 +268,11 @@ def mend(project, ids=None, say=print):
         spare.pop(got[0], None)
         if got[0] in slot:
             gaps[slot[got[0]]] = level[slot[got[0]]]
+    here = [i for i in inside if slot[i] not in gaps] + [i for i, _ in pic.new.values()]
+    stock(project, gaps, here, pages, say=say,
+          show=lambda have, of, n: say(f"  {have} of {of} gaps can be filled; looking for more, at most {n} searches"))
+    spare = spares(project, set(here))
+    rolls = {i: m.frame.roll for i, m in read_pool(project.pool).items()}
     crops = {i: load(original(i)) for i in spare}
     for k, (i, q) in fill(pic, gaps, spare, crops, rolls).items():
         pic.new[k] = i, crops[i].rotate(90 * q)
@@ -285,7 +281,7 @@ def mend(project, ids=None, say=print):
             left.append(pic.ids[k])
     moved = {pic.new[k][0] for k in pic.new} & {pic.ids[k] for k in gaps if k not in pic.new}
     if moved:
-        raise ValueError(f"no photo to put where {', '.join(moved)} was; there are too few good photos")
+        raise ValueError(f"no photo to put where {', '.join(moved)} was; run it again to search for more")
     save(pic)
     return [(pic.ids[k], i, k) for k, (i, _) in sorted(pic.new.items())], left
 

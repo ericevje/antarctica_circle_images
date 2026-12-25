@@ -13,6 +13,7 @@ import json
 import re
 import sys
 import threading
+import time
 from contextlib import suppress
 
 from PIL import Image
@@ -28,6 +29,7 @@ VERDICTS = ("good", "flag")
 PICTURES = ("vertical", "circle")  # the lines version first, where there is one
 MAP = 900  # width of the small picture of the whole circle
 NOTE = 500  # letters in a note
+SETTLE = 15  # seconds to wait after the last verdict, in case it is changed
 
 
 def pixels_per_inch():
@@ -60,8 +62,9 @@ def layout_of(project, picture):
 
 
 class Check:
-    def __init__(self, project, picture=None):
-        self.project = project
+    def __init__(self, project, picture=None, carry=False):
+        """`carry` accepts verdicts given in the version with lines, for the plain circle."""
+        self.project, self.carry = project, carry
         there = [p for p in PICTURES if (project.out / f"{p}.png").exists()
                  and (p == "circle" or (project.out / f"{p}.json").exists())]
         self.picture = picture or (there[0] if there else None)
@@ -78,11 +81,24 @@ class Check:
         self.lock = threading.Lock()
         self.pixels = [hashlib.sha256(self.cut(k).tobytes()).hexdigest()[:16] for k in range(len(self.ids))]
         self.path = project.root / "qa.csv"
+        self.touched = 0.0  # when the last verdict was given
         self.marks = {}
         if self.path.exists():
             with open(self.path, newline="") as f:
                 self.marks = {(r["picture"], r["entity_id"]): r for r in csv.DictReader(f)
                               if r.get("verdict") in VERDICTS}
+
+    def verdict(self, slot):
+        """(verdict, note), if it still counts."""
+        mark = self.marks.get((self.picture, self.ids[slot]))
+        if mark and mark["pixels"] == self.pixels[slot]:
+            return mark["verdict"], mark["note"]
+        before = self.marks.get(("vertical", self.ids[slot])) if self.carry else None
+        return (before["verdict"], before["note"]) if before else ("", "")
+
+    def given(self, verdict):
+        """IDs with this verdict; "" for those not checked yet."""
+        return [i for k, i in enumerate(self.ids) if self.verdict(k)[0] == verdict]
 
     def cut(self, slot, around=0):
         """One photo as printed, with `around` photo widths of the print on each side."""
@@ -109,13 +125,12 @@ class Check:
         frames |= {f.entity_id: f for f in read_frames(self.project.manifest)}
         tops = sorted({b[1] for b in self.boxes})
         rows, photos = {y: r + 1 for r, y in enumerate(tops)}, []
-        for i, box, now in zip(self.ids, self.boxes, self.pixels):
-            f, mark = frames.get(i), self.marks.get((self.picture, i), {})
-            same = mark.get("pixels") == now
+        for k, (i, box) in enumerate(zip(self.ids, self.boxes)):
+            f, (verdict, note) = frames.get(i), self.verdict(k)
             photos.append({"id": i, "box": box, "row": rows[box[1]], "line": self.lines.get(i),
                            "roll": f.roll if f else "", "acquired": f.acquired if f else "",
                            "coordinates": f.coordinates if f else "",
-                           "verdict": mark["verdict"] if same else "", "note": mark["note"] if same else ""})
+                           "verdict": verdict, "note": note})
         return {"name": self.project.root.name, "picture": f"{self.picture}.png", "side": self.side,
                 "dpi": self.dpi, "rows": len(tops), "screen": pixels_per_inch(), "photos": photos}
 
@@ -134,11 +149,37 @@ class Check:
                 out = csv.DictWriter(f, COLUMNS, lineterminator="\n")
                 out.writeheader()
                 out.writerows(self.marks[k] for k in sorted(self.marks))
+            self.touched = time.time()
 
 
-def serve(project, port=8002, picture=None):
-    check = Check(project, picture)
-    page, disc = project.page("qa.html"), check.map()
+class Desk:
+    """What the page shows. `make` keeps it open while it replaces photos."""
+
+    def __init__(self, project, picture=None, making=False):
+        self.project, self.picture, self.making = project, picture, making
+        self.round, self.busy = 0, False
+        self.open()
+
+    def open(self):
+        """Show the print as it is now."""
+        self.check = Check(self.project, self.picture, self.making)
+        self.disc = self.check.map()
+        self.round, self.busy = self.round + 1, False
+
+    def wait(self, show=lambda done, total: None):
+        """Until every photo has a verdict, and has had it for a moment."""
+        shown = None
+        while (left := len(self.check.given(""))) or time.time() - self.check.touched < SETTLE:
+            if left != shown:
+                show(len(self.check.ids) - left, len(self.check.ids))
+                shown = left
+            time.sleep(min(1, SETTLE))
+        self.busy = True  # no more verdicts until the print is drawn again
+
+
+def serve(project, port=8002, picture=None, making=False):
+    desk = Desk(project, picture, making)
+    page = project.page("qa.html")
 
     class Pages(Handler):
         def get(self, path):
@@ -146,17 +187,23 @@ def serve(project, port=8002, picture=None):
             if path == "/":
                 self.reply(page.read_bytes(), "text/html; charset=utf-8")
             elif path == "/state.json":
-                self.reply(check.state())
+                self.reply({**desk.check.state(), "round": desk.round, "making": desk.making})
+            elif path == "/round.json":
+                self.reply({"round": desk.round, "busy": desk.busy})
             elif path == "/map.jpg":
-                self.reply(disc, "image/jpeg")
-            elif photo and int(photo[2]) < len(check.ids):
-                self.reply(check.picture_of(int(photo[2]), 1 if photo[1] == "around" else 0), "image/png")
+                self.reply(desk.disc, "image/jpeg")
+            elif photo and int(photo[2]) < len(desk.check.ids):
+                self.reply(desk.check.picture_of(int(photo[2]), 1 if photo[1] == "around" else 0), "image/png")
             else:
                 self.reply({"error": "not found"}, status=404)
 
         def post(self, path, body):
             if path != "/mark":
                 return False
-            check.mark(body["slot"], body["verdict"], body.get("note", ""))
+            if desk.busy or body.get("round", desk.round) != desk.round:
+                raise ValueError("the photos are being replaced")
+            desk.check.mark(body["slot"], body["verdict"], body.get("note", ""))
 
-    return serving(Pages, port)
+    server = serving(Pages, port)
+    server.desk = desk
+    return server

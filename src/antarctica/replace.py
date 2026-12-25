@@ -11,12 +11,15 @@ from collections import Counter
 from urllib.error import HTTPError
 
 from . import earthexplorer as ee
+from .apart import touching
 from .build import crops, interest, looks, read_layout, write_layout
 from .checks import detail, problem
+from .circle import slots
 from .crop import brightness, crop_frame, load_grey, texture
 from .interest import look as look_at, rate
 from .pool import Measured, is_plain, read_pool, write_pool
 from .project import read_frames, write_frames
+from .select import PER_ROLL
 
 NO_ANSWER = "The USGS archive did not answer"
 
@@ -191,6 +194,46 @@ def swap(project, pairs, reject=True):
     write_frames(project.manifest, frames.values())
     write_frames(project.rejects, rejects.values())
     write_layout(project, layout)
+
+
+def replace_all(project, ids, say=print, **search):
+    """Swap `ids` for photos of about the same brightness, getting new ones if need be.
+
+    Nothing else in the circle moves. `search` is for gather.stock. Returns the IDs that
+    nothing close enough was found for; they are never offered again, but stay for now.
+    """
+    from .gather import CLOSE, spares, stock  # it uses this module too
+
+    current, layout = crops(project, read_layout(project)["inset"]), read_layout(project)
+    frames, order = {f.entity_id: f for f in read_frames(project.manifest)}, layout["frames"]
+    write_frames(project.rejects, {f.entity_id: f for f in read_frames(project.rejects)
+                                   + [frames[i] for i in ids]}.values())
+    slot, beside = {i: k for k, i in enumerate(order)}, {i: set() for i in ids}
+    for a, b in touching(slots(len(order), layout["tile"], layout["edge"])[1], layout["tile"]):
+        for i, other in ((order[a], order[b]), (order[b], order[a])):
+            if i in beside:
+                beside[i].add(other)
+    staying = [i for i in order if i not in beside]
+    near_rolls = {i: {frames[q].roll for q in beside[i] if q not in beside} for i in ids}
+    stock(project, {i: current[i][0] for i in ids}, staying, say=say, keep_off=near_rolls, **search)
+
+    spare, reference = spares(project, set(staying)), looks(current)
+    rolls, pairs = Counter(frames[i].roll for i in staying), {}
+    worth = {i: score(m, reference) for i, m in spare.items()}
+    fits = {i: [m for m in spare.values() if abs(m.brightness - current[i][0]) <= CLOSE] for i in ids}
+    for i in sorted(ids, key=lambda i: (len(fits[i]), slot[i])):  # least choice first
+        used = {f.entity_id for f in pairs.values()}
+        off = near_rolls[i] | {pairs[q].roll for q in beside[i] if q in pairs}
+        left = [m for m in fits[i] if m.frame.entity_id not in used and m.frame.roll not in off
+                and rolls[m.frame.roll] < PER_ROLL]
+        if left:
+            best = min(left, key=lambda m: cost(current[i][0], m, rolls, worth[m.frame.entity_id]))
+            pairs[i] = best.frame
+            rolls[best.frame.roll] += 1
+            say(f"  {i} -> {best.frame.entity_id}, {abs(best.brightness - current[i][0]):.0f} levels off")
+    if pairs:
+        swap(project, pairs)
+    return [i for i in ids if i not in pairs]
 
 
 def known_frame(project, entity_id):

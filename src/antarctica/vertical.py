@@ -1,4 +1,4 @@
-"""Runs lines down the circle, from the bright rows to the dark ones. An experiment.
+"""Runs lines down the circle, from the bright rows to the dark ones. The last step of `make`.
 
 Each photo on a line keeps to the brightness of its row, so the gradient holds. Rows are
 staggered, so a line leaving one photo enters whichever photo lies below that point.
@@ -9,6 +9,7 @@ is followed downwards; turned the other way, it is on the left and followed upwa
 """
 
 import csv
+import hashlib
 import json
 import math
 import os
@@ -645,15 +646,49 @@ def contrast(images, rows):
     return a.clip(-2, 2)
 
 
-def experiment(project, count=4, down=1.0, say=print):
-    """Put `count` lines into a copy of the circle in this folder: out/vertical.png.
+STAGES = ["Find lines in photos", "Join them up", "Match edges", "Draw"]
+FILES = ("vertical.png", "vertical.tif", "vertical.json", "vertical.csv", "vertical-guide.png", "tiles")
 
-    `down` is how much seams between rows count, next to those side by side.
+
+def origin(project, count, spares):
+    """Tells which circle and settings a picture with lines was drawn from."""
+    layout = read_layout(project)
+    said = json.dumps([layout["frames"], layout["edge"], layout["tile"], layout["dpi"], count, spares])
+    return hashlib.sha256(said.encode()).hexdigest()[:16]
+
+
+def drawn(project, count, spares):
+    """Whether the lines are there already, for the circle as it is now."""
+    path = project.out / "vertical.json"
+    return (path.exists() and (project.out / "vertical.png").exists()
+            and json.loads(path.read_text()).get("of") == origin(project, count, spares))
+
+
+def put_away(project):
+    """Move an earlier picture with lines to out/lines-1, -2 and so on, as photos may have been
+    checked or replaced in it by hand."""
+    there = [project.out / name for name in FILES if (project.out / name).exists()]
+    if not there:
+        return None
+    n = 1
+    while (folder := project.out / f"lines-{n}").exists():
+        n += 1
+    folder.mkdir()
+    for path in there:
+        path.rename(folder / path.name)
+    return folder
+
+
+def experiment(project, count=4, down=1.0, say=print, spares=True):
+    """Put `count` lines into the circle in this folder: out/vertical.png. circle.png stays.
+
+    `down` is how much seams between rows count, next to those side by side. `spares` lets
+    lines use photos that aren't in the circle.
     """
     progress = Progress(project.out / "progress.html", f"{count} lines down the circle", say,
-                        ["Find lines in photos", "Join them up", "Match edges", "Draw"])
+                        STAGES)
     try:
-        found = _experiment(project, count, down, say, progress)
+        found = draw_lines(project, count, down, say, progress, spares)
     except BaseException as e:
         progress.end("Stopped" + (f": {e}." if str(e) else "."))
         raise
@@ -661,8 +696,12 @@ def experiment(project, count=4, down=1.0, say=print):
     return found
 
 
-def _experiment(project, count, down, say, progress):
-    base, edge, dpi = (read_layout(project)[k] for k in ("frames", "edge", "dpi"))
+def draw_lines(project, count, down, say, progress, spares=True):
+    """See `experiment`. Returns (photos in each line, photos in a row by chance)."""
+    layout = read_layout(project)
+    base, edge = layout["frames"], layout["edge"]
+    dpi = layout["dpi"] * TILE / layout["tile"]  # photos are TILE high here, so this keeps the size
+    of = origin(project, count, spares)
     edge = edge if edge in ROUND else "smooth"
     if not base:
         raise ValueError("needs a circle to start from: copy its circle.json here")
@@ -676,7 +715,7 @@ def _experiment(project, count, down, say, progress):
     by_row = [[level[i] for i, r in zip(base, rows) if r == q] for q in range(rows[-1] + 1)]
     levels = [min(b) - LEVEL for b in by_row], [max(b) + LEVEL for b in by_row]
 
-    others = sorted(project.candidates.glob("*.jpg")) if project.candidates.is_dir() else []
+    others = sorted(project.candidates.glob("*.jpg")) if spares and project.candidates.is_dir() else []
     pool = read_pool(project.pool)
     rolls = {f.entity_id: f.roll for f in read_frames(project.manifest)}
     if pool:  # the same rules as for any photo that is added
@@ -718,12 +757,17 @@ def _experiment(project, count, down, say, progress):
         f"in {len(chance)} tries")
 
     progress.show("Match edges", 0, 1, "arrangements chosen", f"The best of {SEATINGS} is used")
+    if old := put_away(project):
+        say(f"Moved the earlier picture with lines to {old}")
     art = finish(project, base, rows, boxes, level, lines, names, v, kept, side, edge, down, say,
                  rolls, near, dpi, lambda: progress.show("Draw", 0, 1, "pictures drawn"))
     pad = (art.width - side) // 2
     done = art.crop((pad, pad, pad + side, pad + side)).resize((PREVIEW,) * 2, Image.BOX).convert("RGB")
     progress.picture(done)
     lengths = [check(art, side, boxes, line, way) for line, way in lines]
+    where = json.loads((project.out / "vertical.json").read_text())
+    (project.out / "vertical.json").write_text(
+        json.dumps({**where, "of": of, "chance": max(chance)}, indent=1) + "\n")
     say(f"Measured in the finished picture: lines of {', '.join(map(str, lengths)) or 'none'}")
     return lengths, chance
 

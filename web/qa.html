@@ -145,6 +145,7 @@ function show() {
   $('inches').textContent = p.box.slice(2).map(v => (v / T.dpi).toFixed(2)).join(' × ') + ' in';
   $('fill').style.width = 100 * done / P.length + '%';
   $('count').textContent = `${done} of ${P.length} checked, ${bad} flagged`;
+  if (T.making && done === P.length) $('count').textContent += bad ? `. ${bad} will now be replaced, and this page shows the new ones when they are in.` : '. All good, so the lines are drawn next.';
   $('note').value = p.note;
   $('good').classList.toggle('go', p.verdict !== 'flag');
   const about = $('about'), line = (a, b) => { const d = document.createElement('div'), s = document.createElement('span'); s.textContent = a + ' '; d.append(s, b); return d };
@@ -177,7 +178,7 @@ function save(n, verdict, note) {
   saving = saving.then(async () => {
     let why = 'the checker is not running';
     try {
-      const r = await fetch('mark', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slot: n, verdict, note: p.note }) });
+      const r = await fetch('mark', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slot: n, verdict, note: p.note, round: T.round }) });
       if (r.ok) return;
       why = (await r.json()).error;
     } catch {}
@@ -247,6 +248,10 @@ addEventListener('resize', () => { if (T && ratio !== devicePixelRatio) { ratio 
   at = last >= 0 && wanted(P[last]) ? last : Math.max(0, P.findIndex(p => !p.verdict));
   picture = new Image(); picture.onload = map; picture.src = 'map.jpg';
   show();
+  // While `make` runs, open the print again once it has replaced photos.
+  if (T.making) setInterval(async () => {
+    try { if ((await (await fetch('round.json')).json()).round !== T.round) location.reload() } catch {}
+  }, 3000);
 })().catch(e => $('msg').textContent = `Could not open the print: ${e.message}`);
 }
 </script>
