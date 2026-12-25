@@ -1,5 +1,6 @@
 """Blurry photos are told apart, and flagged ones are replaced without moving the rest."""
 
+import csv
 import json
 
 import numpy as np
@@ -112,6 +113,21 @@ def test_gaps_without_a_match_are_left_alone(lined):
     done, left = mend.mend(p, [ids[4]], say=lambda s: None)
     assert done == [] and left == [ids[4]]
     assert json.loads((p.out / "vertical.json").read_text())["frames"] == json.loads(before)["frames"]
+
+
+def test_map_leaves_a_gap_where_a_line_breaks(lined, monkeypatch):
+    p, ids, _ = lined
+    where = json.loads((p.out / "vertical.json").read_text())
+    rows = mend.Picture(p).rows
+    on = [rows.index(r) for r in range(rows[-1] + 1)]
+    where |= {"lines": {ids[k]: 1 for k in on}, "ways": [v.CW]}
+    (p.out / "vertical.json").write_text(json.dumps(where))
+    monkeypatch.setattr(mend.Picture, "ends", lambda self, k, way: [(0, 0, 0, 0) if k != on[2] else (300, 0, 0, 0)] * 2)
+    monkeypatch.setattr(v, "holds", lambda a, b: abs(a[0] - b[0]) < 10)
+    mend.chart(p)
+    with open(p.out / "vertical.csv", newline="") as f:
+        assert [int(r["row"]) - 1 for r in csv.DictReader(f)] == [0, 1, 3, 4]
+    assert Image.open(p.out / "vertical-guide.png").size == (2400, 2400)
 
 
 def test_needs_something_flagged(lined):

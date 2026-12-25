@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Antarctica circle pipeline</title>
-<meta name="claude:search" content="An animated explainer of a pipeline that turns USGS aerial photos of Antarctica into one large circular print. Watch or scrub 1,257 photos sorting themselves into a circle, set a print size to see how many photos it needs, and follow GIFs of cropping, checking, scoring, choosing, arranging, swapping and joining coastlines into long vertical lines. The page darkens from white to black as it goes down, like the print. Also: photo mosaic, how it works, visual walkthrough.">
+<meta name="claude:search" content="An animated explainer of a pipeline that turns USGS aerial photos of Antarctica into one large circular print. Watch or scrub 1,257 photos sorting themselves into a circle, see where and when the photos were taken from 1946 to 2000, set a print size to see how many photos it needs, and follow GIFs of cropping, checking, scoring, choosing, arranging, swapping, joining coastlines into long vertical lines, and the final review. The page darkens from white to black as it goes down, like the print. Also: photo mosaic, how it works, visual walkthrough.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..700&display=swap">
 <style>
@@ -19,7 +19,7 @@ body{margin:0;background:#000;color:var(--ink);font:17px/1.55 Archivo,"Helvetica
 h1,h2,h3{line-height:1.05;margin:0;font-weight:650;font-stretch:112%;text-wrap:balance}
 h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:20px;line-height:1.2}
 p{margin:14px 0 0;max-width:64ch}figure{margin:0}
-figcaption,.note{font-size:15px;color:var(--soft);margin-top:10px;max-width:64ch}
+figcaption,.note{font-size:15px;color:var(--soft);margin-top:10px;max-width:64ch}.note a{color:inherit}
 img,canvas{display:block;width:100%;height:auto}
 code{font:.92em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 .two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center}
@@ -72,7 +72,7 @@ dl div{border-top:1px solid var(--line);padding:12px 0}dt{font-weight:650}dd{mar
 @media(max-width:480px){dl{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 
-<nav aria-label="Sections"><a href="#search">Search</a><a href="#crop">Crop</a><a href="#check">Check</a><a href="#score">Score</a><a href="#choose">Choose</a><a href="#arrange">Arrange</a><a href="#swap">Swap</a><a href="#verify">Verify</a><a href="#lines">Lines</a><button id="pause" aria-pressed="false">Pause GIFs</button></nav>
+<nav aria-label="Sections"><a href="#origin">Photos</a><a href="#search">Search</a><a href="#crop">Crop</a><a href="#check">Check</a><a href="#score">Score</a><a href="#choose">Choose</a><a href="#arrange">Arrange</a><a href="#swap">Swap</a><a href="#verify">Verify</a><a href="#lines">Lines</a><a href="#review">Review</a><button id="pause" aria-pressed="false">Pause GIFs</button></nav>
 
 <header class="band hero"><div class="two">
 <div><h1>How 1,257 aerial photos become one circle</h1>
@@ -82,6 +82,21 @@ dl div{border-top:1px solid var(--line);padding:12px 0}dt{font-weight:650}dd{mar
 <p id="says" aria-live="polite"></p></div>
 <div class="pic"><canvas id="disc" role="img" aria-label="1,257 small aerial photos moving from film order into a circle, white at the top and black at the bottom"></canvas></div>
 </div></header>
+
+<section class="band" id="origin" style="border-top:1px solid var(--line)"><div class="two flip">
+<figure class="pic"><img data-gif="origin" src="origin.gif" width="600" height="750" alt="A map of Antarctica with the South Pole in the middle. Dots appear year by year from 1946 to 2000, thickest from McMurdo Station toward the Pole, above a bar chart of photos per year"><figcaption>Map: the 985 photos in the print that have a recorded position, over gray dots for the others measured. No coastline is drawn. Bars: all 1,257.</figcaption></figure>
+<div><h2>The photos were taken from planes over 53 years</h2>
+<p>The oldest in the print is dated <b>30 December 1946</b>, the newest <b>4 February 2000</b>. The busiest year is 1964, with 115.</p>
+<p>They come from the U.S. Geological Survey’s archive of Antarctic aerial film. The U.S. Navy began this photography in 1946 with Operation Highjump, followed by Operation Windmill in 1947 and Operation Deep Freeze from 1955. The archive also holds film from the British Antarctic Survey.</p>
+<p>Much of it was shot for making maps, with three cameras at once: one pointing straight down and one tilted to each side, to see from horizon to horizon. This print uses only the straight-down photos.</p>
+<p>Flying was summer work. All but 12 of the photos are dated October to March.</p></div></div>
+<div class="three">
+<figure><img src="early.jpg" width="480" height="480" alt="Rounded floes of sea ice with dark water between them"><div><h3>26 January 1947</h3><p>71.3°S, 101.9°W</p></div></figure>
+<figure><img src="middle.jpg" width="480" height="480" alt="Dark mountain ridges with snow between them"><div><h3>17 November 1960</h3><p>85.4°S, 166.9°E</p></div></figure>
+<figure><img src="late.jpg" width="480" height="480" alt="A dark rocky mountain with glaciers flowing past it"><div><h3>24 November 1995</h3><p>85.5°S, 178.1°W</p></div></figure>
+</div>
+<div><p class="note">Three photos from the print, cropped. Dates and positions are as USGS lists them. Some dates look rounded: 91 are 1 January. USGS scanned the film and offers it as <a href="https://doi.org/10.5066/F7MW2FDP">Antarctic Single Frame Records</a>, marked public domain.</p></div>
+</section>
 
 <section class="band b2" id="search">
 <div class="two"><div><h2>The print size sets how many photos it needs</h2>
@@ -133,6 +148,7 @@ dl div{border-top:1px solid var(--line);padding:12px 0}dt{font-weight:650}dd{mar
 <div><h2>Plain photos are left out, however they rank</h2>
 <p>A score only compares. Where every bright photo is blank snow, the least blank one still wins. So there is also a fixed minimum for outlines, set about where cracks, ridges and rocks start to show.</p>
 <p>An earlier version of the 600 dpi print had <b>265</b> photos under it, marked in orange. All were replaced.</p>
+<p>Blurry photos are left out too. A photo out of focus, or of clouds, can still have big shapes, so this looks for fine detail in its sharpest patch. The check is newer than the print shown here.</p>
 <p>Nearly black photos are let through, since open water looks right at the bottom.</p></div></div>
 
 <div class="gap" id="choose"><h2>Choosing evens out the tones</h2>
@@ -169,35 +185,45 @@ dl div{border-top:1px solid var(--line);padding:12px 0}dt{font-weight:650}dd{mar
 <div><dt>Neighbors</dt><dd>No touching photos from one roll</dd></div>
 <div><dt>Placement</dt><dd>Each whole photo matches its slot</dd></div>
 <div><dt>Vignetting</dt><dd>None that are mostly lens shading</dd></div>
-<div><dt>Features</dt><dd>Counts plain photos, but never fails</dd></div>
+<div><dt>Features</dt><dd>Counts plain and blurry photos, but never fails</dd></div>
 <div><dt>Sharpness</dt><dd>Enlarged 1.25 times at most</dd></div>
 <div><dt>Gradient</dt><dd>No row over 3 levels lighter than the one above</dd></div>
 <div><dt>Margin</dt><dd>White outside the circle</dd></div></dl></div>
 <figure><h3 style="margin-bottom:16px">The gradient, row by row</h3><div id="rows"></div><figcaption>Average brightness of the photos in each of the 40 rows of the 600 dpi print, from 0 (black) to 255 (white).</figcaption></figure></div>
 
 <div class="gap" id="lines"><div class="two flip">
-<figure class="pic"><img data-gif="vertical" src="vertical.gif" width="600" height="600" alt="Four orange lines grow down the circle photo by photo, then the other photos settle around them and the orange fades to show the finished picture"></figure>
+<figure class="pic"><img data-gif="vertical" src="vertical.gif" width="600" height="600" alt="Eight orange lines grow down the circle photo by photo, then the other photos settle around them and the orange fades to show the finished picture"></figure>
 <div><h2>An experiment runs coastlines down the circle</h2>
 <p>Coasts and ridges in separate photos are joined into long lines from the snow to the dark. Each photo stays within 10 brightness levels of its row, so the gradient holds.</p>
-<p>It works on a copy of a circle and isn’t part of <code>make</code>. This is its real result on the first print, with 4 lines through 53 photos.</p></div></div>
+<p>Each line keeps to its own lane, or they would bunch up where the clearest coasts are.</p>
+<p>It works on a copy of a circle and isn’t part of <code>make</code>. This is its real result on the 600 dpi print, with 8 lines through 160 photos.</p></div></div>
 <div class="duo">
 <figure><img data-gif="trace" src="trace.gif" width="480" height="534" alt="A photo is turned through many angles with an orange line traced on each, then stood on end at the clearest one"><div><h3>Find a line in each photo</h3>
 <p>Every photo is turned 28 ways. At each angle, the path that best follows light above and dark below is traced from side to side. A line is only as clear as its weakest parts, so a gap can’t hide behind one strong cliff. Lines straight enough to be film edges are dropped, and the photo is then stood on end.</p></div></figure>
 <figure><img data-gif="join" src="join.gif" width="600" height="484" alt="Two photos are refused under a line, one for its angle and one for its tones; a third slides sideways until its line meets the one above"><div><h3>Match it to the photo above</h3>
-<p>The next photo must pick the line up within 10 pixels, bend it by 15° at most, and keep the tones on both sides within 45 levels. Photos can slide sideways and zoom up to 1.25 times to fit. The first two shown here come from other lines and fail; the third is the one the experiment used.</p></div></figure>
+<p>The next photo must pick the line up within 10 pixels, bend it by 15° at most, and keep the tones on both sides within 45 levels. Photos can slide sideways and zoom up to 1.25 times to fit. The first two shown here come from other lines and fail; the third is the one used in the first test, on the 315-photo print.</p></div></figure>
 </div>
 <div class="two top" style="margin-top:clamp(32px,4vw,56px)">
 <div><h3>Search for the longest line</h3>
 <p>The search starts from every row, going both down and up, and keeps the 250 best partial lines at each step. Every join is measured again in the drawn photo. If one doesn’t hold, that photo is ruled out and the search runs again.</p>
 <h3 style="margin-top:28px">Settle the rest around it</h3>
-<p>The other photos trade places within their row and turn by quarters until the edges that meet have similar tones. Seams beside a line count double. Newer runs also keep photos from the same roll apart, both along the lines and around them.</p></div>
+<p>The other photos trade places within their row and turn by quarters until the edges that meet have similar tones. Seams beside a line count double. Photos from the same roll are kept apart, and so are photos with strong contrast, which would otherwise clump together.</p></div>
 <figure><h3 style="margin-bottom:16px">Photos in an unbroken line</h3><div id="long"></div><figcaption id="luck"></figcaption></figure></div></div>
+
+<div class="gap" id="review"><div class="two">
+<div><h2>A person can still have the last look</h2>
+<p>The pipeline doesn’t need this, but a print is worth a final check. <code>qa</code> steps through the finished picture photo by photo, at the size it prints and at twice that, with its neighbors if you like. Each one is marked good or flagged.</p>
+<p><code>mend</code> then replaces the flagged photos where they are, from good ones measured before, and only the new ones need another look. Here 49 of 1,257 were flagged, more than half of them for blur. That is where the blur check came from.</p>
+<p>Replacements are as close in brightness as the spares allow. Bright ones had nearly run out, so a few near the top are clearly darker than the photos they replaced. Two of the flagged photos were on lines. One was swapped for a photo that carries its line on; nothing did for the other, so line 1 has a gap.</p></div>
+<figure class="pic"><img data-gif="review" src="review.gif" width="640" height="688" alt="The print with lines, then the same print with 49 flagged photos marked in orange, then with other photos in their place"></figure></div></div>
 
 <div class="gap"><h2>Run it yourself</h2>
 <div class="cmd"><code id="cmd">uv run antarctica --root prints/600dpi make 36 --dpi 600</code><button data-copy="cmd">Copy</button></div>
 <p class="note">Makes a whole print. A large one takes a few hours. Stop it at any point; the same command carries on from where it was. To follow along, open <code>out/progress.html</code> in the print’s folder.</p>
 <div class="cmd"><code id="cmd2">uv run antarctica --root prints/vertical-test vertical --count 4</code><button data-copy="cmd2">Copy</button></div>
 <p class="note">Runs the lines experiment on the photos in that folder.</p>
+<div class="cmd"><code id="cmd3">uv run antarctica --root prints/600dpi-lines qa</code><button data-copy="cmd3">Copy</button></div>
+<p class="note">Opens the final check of the print with lines. <code>mend</code> in place of <code>qa</code> replaces what was flagged.</p>
 <p class="note">Photos: U.S. Geological Survey, EROS Archive, Antarctic Single Frame Records, <a href="https://doi.org/10.5066/F7MW2FDP">doi:10.5066/F7MW2FDP</a>.</p></div>
 </section>
 
@@ -211,7 +237,7 @@ const TILES = [[623,238.7,0.34387,0.0,0.02602,0.025],[707,241.6,0.3699,0.0,0.026
 const POOL = {"why": {"usable": 1951, "plain": 1071, "vignette": 1087, "slate": 136, "border": 107, "blank": 1}, "tones": [108, 87, 108, 137, 138, 188, 232, 330, 274, 237, 105, 7], "plain": [0, 0, 3, 6, 9, 40, 74, 143, 193, 232, 330, 41]};
 // pool end
 // lines start (written by render.py)
-const LINES = {"lengths": [14, 14, 13, 12], "luck": {"2": 265, "1": 727, "3": 7, "4": 1}, "photos": 243, "views": 14964};
+const LINES = {"lengths": [19, 24, 24, 19, 21, 15, 15, 16], "luck": {"2": 336, "1": 653, "3": 10, "4": 1}, "photos": 807, "views": 49464};
 // lines end
 </script>
 <script>

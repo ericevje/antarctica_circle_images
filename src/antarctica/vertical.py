@@ -561,12 +561,22 @@ def upright(p, way):
     return p.image.transpose(Image.ROTATE_270 if way == CW else Image.ROTATE_90)
 
 
-def course(p, box, way):
+def course(image, box, way):
     """The line through one photo, as points measured from the middle of the circle's top."""
-    t = trace(p.image.resize((TILE // SCALE, p.image.height // SCALE), Image.BOX), 0)
+    t = trace(image.resize((TILE // SCALE, image.height // SCALE), Image.BOX), 0)
     down = np.arange(len(t.y)) * SCALE
     down = down if way == CW else TILE - down
     return [(box.x + way * y * SCALE, box.row * TILE + d) for y, d in zip(t.y, down)]
+
+
+def guide(art, side, courses):
+    """A smaller copy of the finished picture with the lines drawn on it."""
+    k, pad = 2400 / art.width, (art.width - side) // 2
+    out = art.resize((2400, 2400), Image.BOX).convert("RGB")
+    pen = ImageDraw.Draw(out)
+    for points in courses:
+        pen.line([((pad + side / 2 + x) * k, (pad + y) * k) for x, y in points], fill=RED, width=2)
+    return out
 
 
 def sketch(base, side):
@@ -590,7 +600,7 @@ def add_line(picture, line, way, boxes, side):
         b, d = round(box.row * TILE * k), round((box.row + 1) * TILE * k)
         picture.paste(upright(p, way).resize((c - a, d - b), Image.BOX), (a, b))
     for p in line:
-        pen.line([((side / 2 + x) * k, y * k) for x, y in course(p, boxes[p.slot], way)], fill=RED, width=3)
+        pen.line([((side / 2 + x) * k, y * k) for x, y in course(p.image, boxes[p.slot], way)], fill=RED, width=3)
 
 
 def lanes(count, side):
@@ -806,12 +816,6 @@ def finish(project, base, rows, boxes, level, lines, names, v, kept, side, edge,
     (project.out / "vertical.json").write_text(json.dumps(where, indent=1) + "\n")
 
     # The same picture with the lines drawn on it, to see where they go.
-    k, pad = 2400 / art.width, (art.width - side) // 2
-    guide = art.resize((2400, 2400), Image.BOX).convert("RGB")
-    pen = ImageDraw.Draw(guide)
-    for line, way in lines:
-        for p in line:
-            pen.line([((pad + side / 2 + x) * k, (pad + y) * k)
-                      for x, y in course(p, boxes[p.slot], way)], fill=RED, width=2)
-    guide.save(project.out / "vertical-guide.png")
+    guide(art, side, [course(p.image, boxes[p.slot], way) for line, way in lines for p in line]
+          ).save(project.out / "vertical-guide.png")
     return art

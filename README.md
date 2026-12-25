@@ -104,7 +104,7 @@ uv run antarctica --root prints/600dpi-lines mend
 Replaces the flagged photos of a circle with lines, using good photos already measured.
 Nothing else moves, and `qa` then opens on just the new ones. Each replacement is as close in
 brightness as the spares allow, which near the top can be 40 levels off. A line may break where
-no photo carries it on. `vertical-guide.png` isn't redrawn.
+no photo carries it on; `vertical-guide.png` is redrawn to show it.
 
 ### Adding photos
 

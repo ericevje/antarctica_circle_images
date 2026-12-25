@@ -22,7 +22,8 @@ from antarctica import apart, checks, interest, lines, runs, vertical
 from antarctica.build import read_layout
 from antarctica.circle import arrange, slots
 from antarctica.crop import INSET, brightness, crop_frame, find_frame, load_grey, surface
-from antarctica.gather import spill
+from antarctica.gather import spill, usable
+from antarctica.mend import Picture
 from antarctica.pool import is_plain, read_pool
 from antarctica.project import Project, read_frames
 from antarctica.replace import cost, score
@@ -32,7 +33,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = Project(HERE.parents[1])
 BIG = Project(ROOT.root / "prints" / "600dpi")  # the large print, and the photos measured for it
 BEFORE = Project(ROOT.root / "prints" / "600dpi-old")  # the same print with plain photos; only `features` needs it
-VERTICAL = Project(ROOT.root / "prints" / "vertical-test")
+VERTICAL = Project(ROOT.root / "prints" / "vertical-test")  # the first try, which `trace` and `join` show up close
+LINED = Project(ROOT.root / "prints" / "600dpi-lines")  # the finished print with lines
+FLAGGED = LINED.out / "second"  # the same print before flagged photos were replaced; only `review` needs it
 ORANGE = (255, 90, 31)
 
 
@@ -88,6 +91,90 @@ def photo(folder, entity):
 
 
 # --- the pictures --------------------------------------------------------------
+
+def origin():
+    """Where and when the large print's photos were taken, year by year, and three of them."""
+    s, foot, big = 600, 150, 2
+    # A map seen from below: the Pole in the middle, 0 degrees at the top, east clockwise.
+    def spot(lat, lon):
+        r = math.tan(math.radians(90 + lat) / 2) / math.tan(math.radians(29) / 2) * s / 2
+        return s / 2 + r * math.sin(math.radians(lon)), s / 2 - r * math.cos(math.radians(lon))
+
+    place = lambda f: spot(*map(float, f.coordinates.split(","))) if f.coordinates else None
+    frames_ = read_frames(BIG.manifest)
+    years = Counter(int(f.acquired[:4]) for f in frames_)
+    dates = sorted(f.acquired for f in frames_)
+    print("origin:", dates[0], "to", dates[-1], sum(bool(f.coordinates) for f in frames_), "with a position,",
+          sum(f.acquired[5:7] in ("10", "11", "12", "01", "02", "03") for f in frames_), "from October to March,",
+          sum(f.acquired.endswith("01-01") for f in frames_), "dated 1 January")
+
+    def dot(d, at, r, fill):
+        d.ellipse([v * big for v in (at[0] - r, at[1] - r, at[0] + r, at[1] + r)], fill=fill)
+
+    ground = Image.new("RGB", (s * big, s * big), (12, 12, 12))
+    d = ImageDraw.Draw(ground)
+    for lat in (-80, -70):
+        r = s / 2 - spot(lat, 0)[1]
+        d.ellipse([(s / 2 - r) * big, (s / 2 - r) * big, (s / 2 + r) * big, (s / 2 + r) * big], outline=(62,) * 3, width=2)
+    for lon in range(0, 360, 30):
+        d.line([v * big for v in (*spot(-90, 0), *spot(-62, lon))], fill=(42,) * 3, width=2)
+    for m in read_pool(BIG.pool).values():
+        if m.frame.coordinates:
+            dot(d, place(m.frame), 1.5, (105,) * 3)
+
+    def names(im):
+        d = ImageDraw.Draw(im)
+        for text, lat, lon, dx, dy, anchor in (("South Pole", -90, 0, 9, -11, "lm"), ("McMurdo Station", -77.85, 166.67, 12, 10, "lm"),
+                                               ("Palmer Station", -64.77, -64.05, 11, 0, "lm")):
+            x, y = spot(lat, lon)
+            d.ellipse((x - 4, y - 4, x + 4, y + 4), outline=(255,) * 3, width=2, fill=(12,) * 3)
+            d.text((x + dx, y + dy), text, font=font(17), fill=(255,) * 3, anchor=anchor, stroke_width=3, stroke_fill=(12,) * 3)
+        for lat in (-70, -80):
+            x, y = spot(lat, 30)
+            d.text((x, y), f"{-lat}°S", font=font(13), fill=(150,) * 3, anchor="mm", stroke_width=3, stroke_fill=(12,) * 3)
+
+    first, last = min(years), max(years)
+    step, most = (s - 40) / (last - first + 1), max(years.values())
+
+    def page(im, year, text):
+        out = Image.new("RGB", (s, s + foot), (12, 12, 12))
+        out.paste(im.resize((s, s), Image.LANCZOS), (0, 0))
+        names(out)
+        d = ImageDraw.Draw(out)
+        d.text((20, s + 20), text, font=font(24), fill=(255,) * 3, anchor="lm")
+        for y in range(first, last + 1):
+            x, h = 20 + (y - first) * step, 78 * years[y] / most
+            fill = ORANGE if y == year else (205,) * 3 if y <= (year or last) else (62,) * 3
+            if h:
+                d.rectangle((x, s + 122 - h, x + step - 3, s + 122), fill=fill)
+        for y in (1950, 1960, 1970, 1980, 1990, 2000):
+            d.text((20 + (y - first + 0.4) * step, s + 137), str(y), font=font(14), fill=(170,) * 3, anchor="mm")
+        return out
+
+    out, now = [(page(ground, first - 1, "Every photo measured"), 1300)], ground
+    for year in range(first, last + 1):
+        if not years[year]:
+            out.append((page(now, year, f"{year}"), 60))
+            continue
+        lit, kept = now.copy(), now.copy()
+        for f in frames_:
+            if f.coordinates and int(f.acquired[:4]) == year:
+                dot(ImageDraw.Draw(lit), place(f), 5, ORANGE)
+                dot(ImageDraw.Draw(kept), place(f), 2.6, (255, 190, 165))
+        out.append((page(lit, year, f"{year}: {years[year]} photo{'s' * (years[year] > 1)}"), 330))
+        now = kept
+    out.append((page(now, None, f"{first} to {last}: {len(frames_):,} photos"), 3500))
+    save("origin", out)
+
+    pool = read_pool(BIG.pool)
+    for name, start, end in (("early", 1946, 1948), ("middle", 1955, 1975), ("late", 1993, 2000)):
+        # The one with the strongest outlines, of those with a position and a middling tone.
+        best = max((f for f in frames_ if f.coordinates and start <= int(f.acquired[:4]) <= end
+                    and 90 < pool[f.entity_id].brightness < 180), key=lambda f: pool[f.entity_id].look.outlines)
+        with Image.open(BIG.cropped / f"{best.entity_id}.png") as im:
+            im.convert("L").resize((480, 480), Image.LANCZOS).save(HERE / f"{name}.jpg", quality=85)
+        print(name, best.entity_id, best.acquired, best.coordinates)
+
 
 def crop():
     """The film edge is found from the light profiles, then a square is cut out."""
@@ -746,72 +833,117 @@ def join_gif():
     save("join", frames)
 
 
-def vertical_gif():
-    """Four lines grow down the circle, then the other photos settle around them."""
-    side, boxes, found = vertical_setup()
-    layout = read_layout(VERTICAL)
-    c, s = 30, 600
-    _, places = slots(len(layout["frames"]), c, layout["edge"])
-    before = Image.new("L", (s, s))
-    for i, (x, y, w, h) in zip(layout["frames"], places):
-        with Image.open(ROOT.cropped / f"{i}.png") as im:
-            before.paste(im.resize((w, h), Image.LANCZOS), (x, y))
-    with Image.open(VERTICAL.out / "vertical.png") as art:
-        pad = (art.width - side) // 2
-        after = art.convert("L").crop((pad, pad, pad + side, pad + side)).resize((s, s), Image.BOX)
+def round_page(im, s, foot=0, text=""):
     disc = Image.new("L", (s * 2, s * 2))
     ImageDraw.Draw(disc).ellipse((0, 0, s * 2 - 1, s * 2 - 1), fill=255)
-    disc = disc.resize((s, s), Image.BOX)
+    out = Image.new("RGB", (s, s + foot), (12, 12, 12))
+    out.paste(im, (0, 0), disc.resize((s, s), Image.BOX))
+    if text:
+        ImageDraw.Draw(out).text((s / 2, s + foot / 2 + 2), text, font=font(21), fill=(235,) * 3, anchor="mm")
+    return out
+
+
+def small_print(path, side, s):
+    """A finished print without its margin, `s` pixels across."""
+    with Image.open(path) as art:
+        pad = (art.width - side) // 2
+        return art.convert("L").crop((pad, pad, pad + side, pad + side)).resize((s, s), Image.BOX)
+
+
+def vertical_gif():
+    """The lines grow down the large print, then the other photos settle around them."""
+    pic, layout, c, s = Picture(LINED), read_layout(LINED), 15, 600
+    side, places = slots(len(layout["frames"]), c, layout["edge"])
+    assert side == s
+    before = Image.new("L", (s, s))
+    for i, (x, y, w, h) in zip(layout["frames"], places):
+        with Image.open(LINED.cropped / f"{i}.png") as im:
+            before.paste(im.resize((w, h), Image.LANCZOS), (x, y))
+    after = small_print(LINED.out / "vertical.png", pic.side, s)
 
     def page(im, paths=()):
-        out = Image.new("RGB", (s, s), (12, 12, 12))
         im = im.convert("RGB")
         for path in paths:
-            ImageDraw.Draw(im).line([p for part in path for p in part], fill=ORANGE, width=4)
-        out.paste(im, (0, 0), disc)
-        return out
+            for part in path:
+                ImageDraw.Draw(im).line(part, fill=ORANGE, width=3)
+        return round_page(im, s)
 
-    k, paths = s / side, []
+    ways = {n: pic.way(n) for n in sorted(set(pic.lines.values()))}
+    grown = {}
+    for n, slot in pic.carried(ways):
+        grown.setdefault(n, []).append(slot)
+    print("vertical:", len(grown), "lines,", sum(map(len, grown.values())), "photos")
+    k, paths = s / pic.side, []
     frames, now = [(page(before), 1200)], dim(before, 0.6)
     frames.append((page(now), 300))
-    for line in found.values():
-        way, path = direction(line), []
+    for n, on in grown.items():
+        path, last = [], None
         paths.append(path)
-        for n, (slot, entity, _, _) in enumerate(line):
+        for m, slot in enumerate(on):
             x, y, w, h = places[slot]
             now.paste(after.crop((x, y, x + w, y + h)), (x, y))
-            points, _ = path_of(finished(entity), boxes[slot], way)
-            points = [((px + side / 2) * k, (boxes[slot].row * runs.TILE + d) * k) for px, d in points]
-            path.append(sorted(points[::10], key=lambda p: p[1]))
-            if n % 2 or n == len(line) - 1:
+            points, _ = path_of(pic.at(slot)[1], pic.boxes[slot], ways[n])
+            points = sorted([((px + pic.side / 2) * k, (pic.boxes[slot].row * runs.TILE + d) * k)
+                             for px, d in points][::20], key=lambda p: p[1])
+            if last == pic.rows[slot] - 1:
+                path[-1] += points
+            else:  # the line is broken here
+                path.append(points)
+            last = pic.rows[slot]
+            if m % 5 == 4 or m == len(on) - 1:
                 frames.append((page(now, paths), 130))
-        frames[-1] = (frames[-1][0], 450)
+        frames[-1] = (frames[-1][0], 350)
     frames += [(page(Image.blend(now, after, t), paths), 90) for t in tween(5)]
-    frames[-1] = (frames[-1][0], 2200)
+    frames[-1] = (frames[-1][0], 2400)
     frames.append((page(after), 3200))
     save("vertical", frames, still=-2)
 
 
+def review():
+    """The print with lines before and after the photos flagged by eye were replaced."""
+    pic, s = Picture(LINED), 640
+    was = json.loads((FLAGGED / "vertical.json").read_text())["frames"]
+    with open(LINED.root / "qa.csv", newline="") as f:
+        flags = {r["entity_id"] for r in csv.DictReader(f) if r["picture"] == "vertical" and r["verdict"] == "flag"}
+    old, new = (small_print(d / "vertical.png", pic.side, s).convert("RGB") for d in (FLAGGED, LINED.out))
+    lit, k = old.copy(), s / pic.side
+    spots = [n for n, i in enumerate(was) if i in flags]
+    for n in spots:
+        x, y, w, h = (v * k for v in pic.places[n])
+        ImageDraw.Draw(lit).rectangle((x, y, x + w - 1, y + h - 1), fill=ORANGE)
+    print("review:", len(spots), "flagged,", sum(a != b for a, b in zip(was, pic.ids)), "changed")
+    assert not flags & set(pic.ids)
+    page = lambda im, text: round_page(im, s, 48, text)
+    frames = [(page(old, "Before"), 1600)]
+    frames += [(page(Image.blend(old, lit, t), f"{len(spots)} photos flagged"), 80) for t in tween(5)]
+    frames[-1] = (frames[-1][0], 1800)
+    frames += [(page(Image.blend(lit, new, t), "Replaced"), 80) for t in tween(7)]
+    frames[-1] = (frames[-1][0], 3200)
+    save("review", frames, still=5)
+
+
 def chance():
     """How long the lines are, measured in the finished picture, and what luck would give."""
-    side, boxes, found = vertical_setup()
-    layout = read_layout(VERTICAL)
-    near = apart.nearby(slots(len(layout["frames"]), runs.TILE, layout["edge"])[1], runs.TILE)
-    with Image.open(VERTICAL.out / "vertical.png") as art:
-        art = art.convert("L")
+    pic = Picture(LINED)
     lengths = []
-    for line in found.values():
-        way = direction(line)
-        ordered = line if way == vertical.CW else line[::-1]
-        placed = [vertical.Placed(slot, 0, 0, None, ()) for slot, *_ in ordered]
-        lengths.append(vertical.check(art, side, boxes, placed, way))
-    base = read_layout(VERTICAL)["frames"]
-    files = {p.stem: p for p in VERTICAL.images()}
+    with Image.open(LINED.out / "vertical.png") as art:
+        art = art.convert("L")
+    for n in sorted(set(pic.lines.values())):
+        way = pic.way(n)
+        on = [k for k, i in enumerate(pic.ids) if pic.lines.get(i) == n]
+        placed = [vertical.Placed(k, 0, 0, None, ()) for k in (on if way == vertical.CW else on[::-1])]
+        lengths.append(vertical.check(art, pic.side, pic.boxes, placed, way))
+    print("lengths:", lengths, flush=True)
+    base = read_layout(LINED)["frames"]
+    files = {p.stem: p for p in LINED.images()}
     level = {i: brightness(runs.load(files[i])) for i in base}
-    rows = [[level[i] for i, b in zip(base, boxes) if b.row == r] for r in range(boxes[-1].row + 1)]
+    rows = [[level[i] for i, r in zip(base, pic.rows) if r == q] for q in range(pic.rows[-1] + 1)]
     levels = [min(b) - vertical.LEVEL for b in rows], [max(b) + vertical.LEVEL for b in rows]
-    names, v = vertical.find_views([*files.values(), *sorted(VERTICAL.candidates.glob("*.jpg"))])
-    luck = vertical.by_chance(vertical.Search(v, boxes, levels, side / 2, near))
+    good = {m.frame.entity_id for m in usable(LINED) if not is_plain(m)}
+    others = [p for p in sorted(LINED.candidates.glob("*.jpg")) if p.stem in good and p.stem not in files]
+    names, v = vertical.find_views([*files.values(), *others])
+    v["roll"] = np.zeros(len(v["photo"]), int)
+    luck = vertical.by_chance(vertical.Search(v, pic.boxes, levels, pic.side / 2, pic.near))
     data = {"lengths": lengths, "luck": Counter(luck), "photos": len(names), "views": len(v["photo"])}
     print(data)
     embed("lines", f"const LINES = {json.dumps(data)};\n")
@@ -838,9 +970,10 @@ def tiles():
     print("tiles:", len(rows))
 
 
-JOBS = {"pick": pick, "features": features, "apart": apart_gif, "swap": swap, "score": score_gif, "crop": crop,
+JOBS = {"origin": origin, "pick": pick, "features": features, "apart": apart_gif, "swap": swap, "score": score_gif, "crop": crop,
         "slate": slate, "border": border, "vignette": vignette, "tiles": tiles,
-        "trace": trace_gif, "join": join_gif, "vertical": vertical_gif, "chance": chance}
+        "trace": trace_gif, "join": join_gif, "vertical": vertical_gif, "review": review,
+        "chance": chance}
 
 
 def run(name):

@@ -83,6 +83,16 @@ class Picture:
                              for a, b in zip(ends, ends[1:]))
         return max(score, key=score.get)
 
+    def carried(self, ways):
+        """[(line, slot)] in order, without photos put on a line that don't carry it on."""
+        out = []
+        for n, way in ways.items():
+            on = [k for k, i in enumerate(self.ids) if self.lines.get(i) == n]
+            ends = [self.ends(k, way) for k in on]
+            joins = [v.holds(*((a[1], b[0]) if way == v.CW else (b[1], a[0]))) for a, b in zip(ends, ends[1:])]
+            out += [(n, k) for k, up, down in zip(on, [False, *joins], [*joins, False]) if up or down]
+        return out
+
     def ends(self, k, way):
         return v.measure(lying(self.at(k)[1], way), self.boxes[k], way)
 
@@ -294,3 +304,26 @@ def save(pic):
     (out / "vertical.json").write_text(json.dumps(where, indent=1) + "\n")
     for i in set(pic.ids) - set(now):
         pic.path(i).unlink(missing_ok=True)
+    chart(pic.project)
+
+
+def chart(project):
+    """Draw the map of the lines and write their table again, from the picture as it stands."""
+    pic, path = Picture(project), project.out / "vertical.csv"
+    zoom = {}  # not known for photos put on a line later
+    if path.exists():
+        with open(path, newline="") as f:
+            zoom = {r["entity_id"]: r["zoom"] for r in csv.DictReader(f)}
+    ways = {n: pic.way(n) for n in sorted(set(pic.lines.values()))}
+    on = pic.carried(ways)
+    with open(path, "w", newline="") as f:
+        out = csv.writer(f)
+        out.writerow(["line", "row", "entity_id", "zoom", "brightness", "x_in", "x_out"])
+        for n, k in on:
+            i, image = pic.at(k)
+            start, end = pic.ends(k, ways[n])
+            out.writerow([n, pic.rows[k] + 1, i, zoom.get(i, ""), round(brightness(image), 1),
+                          round(start[0]), round(end[0])])
+    courses = [v.course(lying(pic.at(k)[1], ways[n]), pic.boxes[k], ways[n]) for n, k in on]
+    with Image.open(project.out / "vertical.png") as art:
+        v.guide(art.convert("L"), pic.side, courses).save(project.out / "vertical-guide.png")
